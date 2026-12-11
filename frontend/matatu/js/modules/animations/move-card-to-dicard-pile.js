@@ -1,10 +1,6 @@
-import {playableCardClickHandler} from "../handlers/playable-card-click-handler.js";
-
 export function moveCardToDiscardPile(cardId) {
     const discardPile = document.querySelector('.discard-pile');
     const card = document.getElementById(cardId);
-    
-    card.removeEventListener('click', playableCardClickHandler);
     
     const angle = `${Math.floor(Math.random() * 101) - 50}`;
 

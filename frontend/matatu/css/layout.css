@@ -36,7 +36,7 @@ body {
    "top top top"
    "left center right"
    "bottom bottom bottom";
-   grid-template-columns: 110px minmax(0, 1fr) 90px;
+   grid-template-columns: 110px minmax(0, 1fr) 110px;
    grid-template-rows: 170px 1fr 170px;
    gap: 1px;
    height: 500px;
@@ -44,7 +44,7 @@ body {
    padding: 0 0px;
 
    & > div {
-     / border: 1px solid red;
+    /  border: 1px solid red;
    }
 
    .top {

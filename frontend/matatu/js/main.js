@@ -1,13 +1,9 @@
 import { getGameSesstion } from "./modules/network.js";
 import { createGameSession } from "../../shared/network/create-matatu-game-session.js";
-import { buildMatatuCard, cardBuilder } from "./modules/builders/ui/buildMatatuCard.js";
-import { buildTwoPlayerContainer } from "./modules/builders/ui/build-two-player-container.js";
-import { buildTwoPlayerController } from "./modules/builders/ui/build-two-player-controller.js";
+import { build} from "./modules/builders/ui/build.js";
 import { renderCutterCard, renderDrawableCards } from "./modules/handlers/draw-pile-section-handler.js";
-import { buildDiscardPile } from "./modules/builders/ui/build-discard-pile.js";
 import { applyOverlap } from "./modules/handlers/overlapHandler.js";
-import { drawableClickCardHander } from "./modules/handlers/drawable-click-card-hander.js";
-import { playableCardClickHandler } from "./modules/handlers/playable-card-click-handler.js";
+import { clicks } from "./modules/handlers/click-handler.js";
 import { guestId } from "../../shared/guest-manager.js";
 import {onMessageHandler} from "./modules/handlers/on-message-handler.js";
 
@@ -41,27 +37,18 @@ if (!game) {
     }, 2100);
 
     const discardPileArea = document.querySelector('.discard-pile-area');
-    const discardPile = buildDiscardPile();
+    const discardPile = build.discardPile();
     discardPileArea.appendChild(discardPile);
     game.discardPile.forEach((c) => {
-        const card = buildMatatuCard(c);
+        const card = build.cardFront(c);
         const angle = `${Math.floor(Math.random() * 101) - 50}`;
         
         card.style.transform = `rotate(${angle}deg)`;
         discardPile.appendChild(card)
-    })
-
-    const handCards = document.querySelectorAll('.hand .card');
-    handCards.forEach((card) => {
-            card.addEventListener('click', playableCardClickHandler);
     });
-
-    const drawableCards = document.querySelectorAll('.drawable-card');
-    const hands = document.querySelectorAll('.hand');
-
-    drawableCards.forEach((card) => {
-        card.addEventListener('click', drawableClickCardHander);
-    });
+    
+    clicks.play();
+    clicks.draw();
 
     onMessageHandler();
 }
@@ -71,7 +58,7 @@ function prepareGame() {
     const gameContainer = document.querySelector('.game-container');
 
     if (playerCount === 2) {
-        const container = buildTwoPlayerContainer();
+        const container = build.table2();
         gameContainer.appendChild(container);
 
         const hands = document.querySelectorAll('.hand');
@@ -85,11 +72,8 @@ function prepareGame() {
             }
         }
 
-        hands.forEach( (hand) => {
-          
-            const player = game.players.find(player => player.id === hand.id);
-           // console.log('hand is ', hand)
-            
+        hands.forEach((hand) => {
+            const player = game.players.find(player => player.id === hand.id);            
             const observer = new MutationObserver((mutations) => {
                 applyOverlap(hand.id);
             });
@@ -101,26 +85,36 @@ function prepareGame() {
             let card;
             
             player.hand.forEach( (cardData) => {
-              /*  if (player.id !== myHandId) {
-                    card = cardBuilder.buildCardBack(cardData.id)
+                if (player.id !== myHandId) {
+                    card = build.cardBack(cardData.id)
                 }
                 else{
-                    card = buildMatatuCard(cardData);
+                    card = build.cardFront(cardData);
                 }
-               // console.log('card is', card) */
-                card = buildMatatuCard(cardData);
+               // console.log('card is', card) 
+               // card = build.cardFront(cardData);
                 hand.appendChild(card);
             }
             );
-        }
-        );
+        });
+
+        const observer = new MutationObserver((mutations) => {
+            mutations.forEach((mutation) => {
+                mutation.addedNodes.forEach((card) => {
+                    clicks.play(card);
+                });
+            });
+        });
+
+        const myHand = document.getElementById(myHandId);
+        observer.observe(myHand, {childList: true});
 
         renderCutterCard(game.cutter);
         renderDrawableCards(game.drawPile);
        // console.log('discardPile is', game.discardPile)
 
         const controllerSection = document.querySelector('.controller-section');
-        const controller = buildTwoPlayerController();
+        const controller = build.indicator();
         controllerSection.appendChild(controller);
     }
 }

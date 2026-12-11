@@ -1,12 +1,12 @@
 import {onMessage} from "../../../../shared/network/websocket.js";
 import {moveCardToDiscardPile} from "../animations/move-card-to-dicard-pile.js";
 import {moveCardToHand} from "../animations/move-card-to-hand.js";
-import { getSuitMenu } from "../builders/ui/get-suit-menu.js";
+import { build } from "../builders/ui/build.js";
 import { guestId } from "../../../../shared/guest-manager.js";
 import {sendMessage} from "../../../../shared/network/websocket.js";
 import {gameId} from "../../main.js";
-import { buildMatatuCard, cardBuilder } from "../builders/ui/buildMatatuCard.js";
-import { buildOverlay, modalBuilder } from "../builders/ui/build-overlay.js";
+import {clicks} from "./click-handler.js";
+
 
 export function onMessageHandler() {
    onMessage((message) => {
@@ -14,13 +14,13 @@ export function onMessageHandler() {
 
       if (message.action2 === 'change-suit') {
          renderSuitMenu(message.playerId);
-         addListenersToSuits();
+         clicks.suit();
       }
 
      if (message.action === 'play-card') {
         if (message.card.id !== 'guestId') {
            const cardBack = document.getElementById(message.card.id);
-           const cardFace = buildMatatuCard(message.card);
+           const cardFace = build.cardFront(message.card);
            cardBack.replaceWith(cardFace);
         }
         moveCardToDiscardPile(message.card.id);
@@ -28,10 +28,19 @@ export function onMessageHandler() {
      else if (message.action === 'draw-card') {
         const hand = document.getElementById(message.playerId);
         let delay = 0;
+        if (message.playerId !== guestId) {
+           for (let card of message.cards) {
+           setTimeout(() => {
+              moveCardToHand(card.id, hand.id)
+           }, delay);
+           delay += 300;
+        }
+           return;
+        }
         for (let card of message.cards) {
            setTimeout(() => {
               const cardBack = document.getElementById(card.id);
-              const cardFace = buildMatatuCard(card);
+              const cardFace = build.cardFront(card);
               cardBack.replaceWith(cardFace);
               moveCardToHand(card.id, hand.id)
            }, delay);
@@ -54,7 +63,7 @@ export function onMessageHandler() {
 
    if (message.gameOver) {
       const appWrapper = document.querySelector('.app-wrapper');
-      const overlay = buildOverlay();
+      const overlay = build.overlay();
       appWrapper.appendChild(overlay);
       const result = {
          outcome: null,
@@ -71,18 +80,9 @@ export function onMessageHandler() {
          result.message = 'Rookie emptied their hand first';
       }
 
-      const gameOverModal = modalBuilder.gameOver(result);
+      const gameOverModal = build.gameOver(result);
       overlay.appendChild(gameOverModal);
-
-      document.getElementById('replay-btn').addEventListener('click', ()=> {
-         const message = {
-           path: '/api/game-sessions/replay',
-           gameType: 'matatu',
-           gameId: gameId,
-            playerId: guestId,
-         }
-         sendMessage(message);
-      });
+      clicks.replay();
    }
   });
 
@@ -91,7 +91,7 @@ export function onMessageHandler() {
 
 function renderSuitMenu(playerId) {
    const hand = document.getElementById(playerId);
-   const suitMenu = getSuitMenu();
+   const suitMenu = build.suits();
    document.body.appendChild(suitMenu);
 
    const suitMenuHeight = suitMenu.getBoundingClientRect().height;
@@ -99,29 +99,4 @@ function renderSuitMenu(playerId) {
   // suitMenu.style.left = `${hand.getBoundingClientRect().left - 10}px`;
 }
 
-function addListenersToSuits() {
-   const suits = document.querySelectorAll('.suit-menu .suit');
-   suits.forEach((suit) => {
-      suit.addEventListener('click', () => {
-         const selectedSuit = suit.classList[1];
-         for (let suit of suits) {
-            if (!suit.classList.contains(selectedSuit)) {
-               suit.remove();
-            }
-         }
-         
-         const message = {
-           path: '/api/game-sessions',
-           gameType: 'matatu',
-           gameId: gameId,
-              actionData: {
-               action: 'change-suit',
-               playerId: guestId,
-               newSuit: suit.textContent
-              }
-         }
-         sendMessage(message);
-      });
-   });
-}
                  

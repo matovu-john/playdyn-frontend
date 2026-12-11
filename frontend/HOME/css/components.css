@@ -1,4 +1,4 @@
-.modal-wrapper {
+.overlay {
     background-color: rgba(0,0,0,0.8);
     position: absolute;
     width: 100%;
@@ -25,7 +25,7 @@
     }
 }
 
-.choose-computer-player-modal {
+.bot-menu {
     width: 90%;
     background-color: var(--text-primary);
     color: var(--bg-main);

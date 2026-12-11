@@ -1,13 +1,6 @@
-import {drawableClickCardHander} from "../handlers/drawable-click-card-hander.js";
-import {playableCardClickHandler} from "../handlers/playable-card-click-handler.js";
-
 export function moveCardToHand(cardId, handId) {
     const originalCard = document.getElementById(cardId);
     const hand = document.getElementById(handId);
-
-    originalCard.removeEventListener('click', drawableClickCardHander);
-    originalCard.addEventListener('click', playableCardClickHandler);
-
    // card.style.tranform = 'translate(0,0)';
 
     const oldPosition = originalCard.getBoundingClientRect();
@@ -22,7 +15,7 @@ export function moveCardToHand(cardId, handId) {
     animatedCard.style.height = `${oldPosition.height}px`;
 
     animatedCard.style.margin = '0';
-    animatedCard.style.zIndex = '9999';
+    animatedCard.style.zIndex = '9';
 
     animatedCard.style.pointerEvents = 'none';
 

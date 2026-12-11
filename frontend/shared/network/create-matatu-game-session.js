@@ -1,8 +1,13 @@
 import {API_BASE} from "../config/config.js";
 import {guestId} from "../guest-manager.js";
-//console.log('guestId is', guestId)
+import {bots} from "../bots.js";
 
-export async function createGameSession() {
+
+export async function createGameSession(opponents) {
+    if (!opponents) {
+        const i = Math.floor(Math.random() * bots.length);
+        opponents = [bots[i]];
+    }
     
     const res = await fetch(`${API_BASE}/api/game-sessions?game-type=matatu&action=create-game`, {
         headers: {'Content-Type': 'application/json'},
@@ -11,9 +16,7 @@ export async function createGameSession() {
             mode: 'computer',
             userType: 'guest',
             guestId: guestId,
-            opponents: [
-                {id: 'dyn_v1', type: 'computer'},
-            ],
+            opponents
         })
     });
 console.log(res)
