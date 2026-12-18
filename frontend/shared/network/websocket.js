@@ -1,24 +1,29 @@
 import { WEBSOCKET_URL } from "../config/config.js";
 import {guestId} from "../guest-manager.js";
 
-
-export let socket = new WebSocket(WEBSOCKET_URL);
+let socket = null;
+let queue = [];
 //console.log(socket)
 
-socket.addEventListener('open', ()=> {
-    console.log('Successfully connected to Playdyn backend with WEBSOCKET_URL', WEBSOCKET_URL);
-    socket.send(JSON.stringify({type: 'storeUser', userId: guestId}));
-});
+function connect() {
+    socket = new WebSocket(WEBSOCKET_URL);
+    socket.addEventListener('open', ()=> {
+        console.log('Successfully connected to Playdyn backend with WEBSOCKET_URL', WEBSOCKET_URL);
+        socket.send(JSON.stringify({type: 'storeUser', userId: guestId}));
+        queue.forEach(msg => socket.send(JSON.stringify(msg)));
+        queue = [];
+    });
+}
+
+connect();
 
 export function sendMessage(message) {
-    if (socket.readyState !== WebSocket.OPEN) {
-       // alert('Not connected, reconnecting...');
-        socket = new WebSocket(WEBSOCKET_URL)
-        return;
+    if (!socket || socket.readyState !== WebSocket.OPEN) {
+        queue.push(message);
+        return false;
     }
 
     socket.send(JSON.stringify(message));
-   // console.log('sent', message)
     return true;
 }
 
@@ -28,3 +33,8 @@ export function onMessage(callback) {
     });
 }
 //onMessage();
+
+socket.addEventListener('close', ()=> {
+    setTimeout(connect, 3000);
+    alert('Connection closed, refreshing the page might fix it');
+});

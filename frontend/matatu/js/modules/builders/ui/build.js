@@ -1,33 +1,27 @@
 export const build = {
-    cardFront(cardData) {
+   cardFront(cardData) {
         const card = document.createElement('div');
-        card.classList.add('card', 'is-black', 'matatu-card');
-
-    card.id = cardData.id;
-
-    card.innerHTML = `
-    
-        <div class='card-top-left'>
-            <span class='rank'>${cardData.rank}</span>
-            <span class='suit'>${cardData.suit}</span>
+        const isRed = cardData.suit === '♥' || cardData.suit === '♦';
+        const colorModifier = isRed ? 'card--red' : 'card--black';
+        
+        card.classList.add('card', colorModifier, 'matatu-card');
+        card.id = cardData.id;
+        
+        card.innerHTML = `
+        <div class="card__corner card__corner--top-left">
+          <span class="card__rank">${cardData.rank}</span>
+          <span class="card__suit">${cardData.suit}</span>
         </div>
-        <div class='card-center'>
-            <span class='suit big'>${cardData.suit}</span>
+        <div class="card__center">
+          <span class="card__suit card__suit--large">${cardData.suit}</span>
         </div>
-        <div class='card-bottom-right'>
-            <span class='rank'>${cardData.rank}</span>
-            <span class='suit'>${cardData.suit}</span>
+        <div class="card__corner card__corner--bottom-right">
+          <span class="card__rank">${cardData.rank}</span>
+          <span class="card__suit">${cardData.suit}</span>
         </div>
-    `;
-
-    
-    if (cardData.suit === '♥' || cardData.suit === '♦') {
-        card.style.color = 'red';
-    } else {
-        card.style.color = 'black';
-    }
-
-    return card;
+        `;
+        
+        return card;
     },
 
     cardBack(cardId) {
@@ -105,32 +99,43 @@ export const build = {
       return container;
     },
 
-    indicator() {
+    indicator(players) {
         const controller = document.createElement('div');
         controller.classList.add('two-player-controller');
         controller.innerHTML = `
-            <div class='player-wrapper opponent active'>
-                <div class='avatar-container' src='' alt='player-avatar'>
-                    <span class='avatar-fallback'>B</span>
-                    <img class='avatar-img' src='' alt='User avatar'>
+            <div class="card-scanner">
+              <div class="card-scanner__box">
+                <div class="card-scanner__corner card-scanner__corner--top-left"></div>
+                <div class="card-scanner__corner card-scanner__corner--top-right"></div>
+                <div class="card-scanner__corner card-scanner__corner--bottom-left"></div>
+                <div class="card-scanner__corner card-scanner__corner--bottom-right"></div>
+                <div class="card-scanner__laser-trail"></div>
+                <div class="card-scanner__laser-beam"></div>
+              </div>
+            </div>
+
+            <div class='player-wrapper opponent'>
+                <div class='avatar-container'>
+                    <img class='avatar-img' src='/HOME/images/dyn-pro.jpeg' alt='User avatar'>
                 </div>
                 <div class='player-info'>
-                    <span class='name'>Bright</span>
-                    <p>Cards: <span class='card-count'>5</span> </p
+                    <span class='name'>${players[1].name}</span>
+                    <span class='card-count'>${players[1].hand.length} cards</span>
                 </div>
             </div>
+            
             <div class='manager turn-indicator'>
-                <p class='message'>Bright's turn</p>
+                <p class='message'>Your turn</p>
                 <button class='pass-btn'>Pass</button>
             </div>
-            <div class='player-wrapper me'>
-            <div class='avatar-container' src='' alt='player-avatar'>
-                    <span class='avatar-fallback'>B</span>
-                    <img class='avatar-img' src='' alt='User avatar'>
+            
+            <div class='player-wrapper me active'>
+                <div class='avatar-container'>
+                    <img class='avatar-img' src='/HOME/images/dyn-rookie.jpeg' alt='User avatar'>
                 </div>
                 <div class='player-info'>
-                    <span class='name'>You</span>
-                    <p>Cards: <span class='card-count'>8</span> </p>
+                    <span class='name'>${players[0].name}</span>
+                    <span class='card-count'>${players[0].hand.length} cards</span>
                 </div>
             </div>
         `;

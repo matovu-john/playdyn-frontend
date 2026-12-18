@@ -9,63 +9,7 @@
     -webkit-user-select: none;
     user-select: none;
     -webkit-tap-highlight-color: transparent;
-    box-shadow: 4px 8px 16px rgba(0,0,0,0.5);
-}
-
-
-.card {
-    height: 100px;
-    min-width: 70px;
-    background-color: #fff;
-    position: relative;
-    padding: 4px ;
-    border-radius: 8px;
-    display: grid;
-    grid-template-areas: "top ." "center center" ". bottom";
-    grid-template-rows: 1fr 1fr 1fr;
-    box-shadow: 4px 8px 16px rgba(0,0,0,0.5);
-    cursor: pointer;
-    -webkit-user-select: none;
-    user-select: none;
-    -webkit-tap-highlight-color: transparent;
-    .card-top-left {
-        grid-area: top;
-    }
-
-    .card-center {
-        grid-area: center;
-        justify-self: center;
-        position: relative;
-        & > .suit {
-            transform: scale(2.0)
-        }
-    }
-
-    .card-bottom-right {
-        justify-self: end;
-    }
-
-    .card-bottom-right {
-        grid-area: bottom;
-        transform: rotate(180deg);
-    }
-
-    div {
-        / border: 1px solid green;
-        display: flex;
-        flex-direction: column;
-        width: fit-content;
-        font-weight: bold;
-        .rank {
-            font-size: 18px;
-        }
-
-        .suit {
-            font-size: 12px;
-            margin-left: 2px;
-            margin-top: -2px;
-        }
-    }
+    box-shadow: -2px 0px 2px rgba(0,0,0,0.5);
 }
 
 .logo {
@@ -114,28 +58,51 @@
 
 .two-player-controller {
     color: var(--text-primary);
-   / background-color: rgb(40,0,0,0.5);
-    border: 1px solid white;
+    background-color: var(--bg-surface);
+    /* border: 1px solid white; */
     display: flex;
     flex-direction: column;
-    width: 100%;
+    justify-content: center;
+    align-items: center;
+    /* width: 100%; */
     gap: 10px;
-    padding: 2px 10px;
+    padding: 0px 8px;
     border-radius: 8px;
    / display: none;
+
     .player-wrapper {
         / border: 1px solid;
         display: flex;
+        justify-content: center;
+        align-items: center;
+        width: 100%;
+        /* height: 50px; */
         flex-direction: column;
+        padding: 5px;
         gap: 3px;
         font-size: 14px;
-       / color: rgba(0,0,0,0.4);
+        
         .card-count {
+            color: orange;
+            display: block;
+            font-size: 12px;
         }
 
         .name {
             text-align: center;
         }
+
+        img {
+            width: 30px;
+            height: 30px;
+            border-radius: 20%;
+        }
+
+    }
+
+    .active {
+       background-color: rgba(72,16,16);
+       border-radius: 6px; 
     }
 
     .manager {
@@ -154,16 +121,11 @@
         p {
            / color: rgb(104,0,179);
             /background-color: rgb(140,0,0);
-            font-size: 16px;
+            font-size: 12px;
             font-weight: 900;
         }
     }
 
-    ..active {
-        / border: 1px solid;
-        color: rgba(0,0,0,1);
-        font-weight: bolder;
-    }
 }
 
 .loader-wrapper {
@@ -231,7 +193,7 @@
     max-width: 199px;
     padding: 5px 10px;
     border-radius: 5px;
-    background-color: rgba(104, 0, 179, 0.2);
+    background-color: rgb(76,16,16);
     .suits-container {
         / border: 2px solid blue;
         display: flex;

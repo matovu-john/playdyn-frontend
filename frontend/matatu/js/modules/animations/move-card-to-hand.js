@@ -44,5 +44,7 @@ export function moveCardToHand(cardId, handId) {
         animatedCard.remove();
         originalCard.style.visibility = 'visible';
     });
-}
 
+    return animation;
+    
+}

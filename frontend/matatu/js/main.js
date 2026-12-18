@@ -1,5 +1,5 @@
 import { getGameSesstion } from "./modules/network.js";
-import { createGameSession } from "../../shared/network/create-matatu-game-session.js";
+import { network } from "../../shared/network/network.js";
 import { build} from "./modules/builders/ui/build.js";
 import { renderCutterCard, renderDrawableCards } from "./modules/handlers/draw-pile-section-handler.js";
 import { applyOverlap } from "./modules/handlers/overlapHandler.js";
@@ -11,13 +11,13 @@ let url = new URL(window.location.href);
 export let gameId = url.searchParams.get('id');
 
 if (!gameId) {
-    gameId = await createGameSession();
+    gameId = await network.reqGameCreation();
 }
 
 const game = await getGameSesstion(gameId);
 console.log(game);
 if (!game) {
-    gameId = await createGameSession();
+    gameId = await network.reqGameCreation();
     
     url = new URL(window.location.href);
     url.searchParams.set('id' ,gameId.gameId);
@@ -114,7 +114,7 @@ function prepareGame() {
        // console.log('discardPile is', game.discardPile)
 
         const controllerSection = document.querySelector('.controller-section');
-        const controller = build.indicator();
+        const controller = build.indicator(game.players);
         controllerSection.appendChild(controller);
     }
 }

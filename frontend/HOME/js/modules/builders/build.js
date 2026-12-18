@@ -9,26 +9,23 @@ export const build = {
     },
 
     botMenu: function(bots) {
-        const botMenu = document.createElement('div');
-        botMenu.classList.add('bot-menu');
-        const wrapper = document.createElement('div');
-        wrapper.className = 'computer-players-wrapper';
-        botMenu.appendChild(wrapper);
-        
+        const botsMenu = document.querySelector('.bots-menu');
+        botsMenu.classList.add('bots-menu');
+       
         bots.forEach((bot) => {
-           wrapper.appendChild(this.botCard(bot)); 
+           botsMenu.appendChild(this.botCard(bot)); 
         });
 
-        return botMenu;
+        return botsMenu;
     },
 
     botCard(bot) {
         const botCard = document.createElement('div');
-        botCard.className = 'computer-player-card';
+        botCard.className = 'bot-card';
         botCard.innerHTML = `
-            <img src=${bot.avatar} class='player-avatar' alt='player avatar'>
+            <img src=${bot.imageUrl} class='player-avatar' alt='player avatar'>
             <span class='player-name'>${bot.name}</span>
-             <p class='player-description'>Beginner</p>
+             <p class='player-description'>${bot.level}</p>
            <button class='play-btn'>Play</button>
         `;
         return botCard;
