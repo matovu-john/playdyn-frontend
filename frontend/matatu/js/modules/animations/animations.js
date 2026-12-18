@@ -28,5 +28,9 @@ export const animations = {
             fill: 'forwards' // Keeps the menu pinned at the top card after arriving
          }
       );
+   },
+
+   pause(duration = 1000) {
+      return document.body.animate([], { duration });
    }
 };

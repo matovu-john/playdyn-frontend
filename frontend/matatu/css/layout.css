@@ -38,14 +38,14 @@ body {
    "left center right"
    "bottom bottom bottom";
    grid-template-columns: 110px minmax(0, 1fr) 110px;
-   grid-template-rows: 170px 1fr 170px;
+   grid-template-rows: 140px 1fr 140px;
    gap: 1px;
-   height: 500px;
+   max-height: 300px;
    max-width: 100%;
    padding: 0 0px;
 
    & > div {
-    /  border: 1px solid red;
+      /* border: 1px solid red; */
    }
 
    .top {

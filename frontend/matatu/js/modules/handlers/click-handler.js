@@ -2,6 +2,7 @@ import { guestId } from "../../../../shared/guest-manager.js";
 import {sendMessage} from "../../../../shared/network/websocket.js";
 import {gameId} from "../../main.js";
 const myId = guestId;
+import { scanner } from "./scanner.js";
 
 export const clicks = {
     play(card) {
@@ -14,8 +15,14 @@ export const clicks = {
             });       
         }
 
-        function bindListener(card) {
-            card.addEventListener('click', ()=> {
+         function bindListener(card) {
+            card.addEventListener('click', () => {
+                // Prevent double-sending while waiting for the server to reply
+                if (scanner.isScanning()) return;
+
+                // Start the laser scan immediately at 0ms
+                scanner.start(card);
+
                 sendMessage({
                     path: '/api/game-sessions',
                     gameType: 'matatu',

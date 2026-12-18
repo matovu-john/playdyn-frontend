@@ -6,6 +6,8 @@ import { applyOverlap } from "./modules/handlers/overlapHandler.js";
 import { clicks } from "./modules/handlers/click-handler.js";
 import { guestId } from "../../shared/guest-manager.js";
 import {onMessageHandler} from "./modules/handlers/on-message-handler.js";
+import {updateGamePanel} from "./modules/handlers/on-message-handler.js";
+
 
 let url = new URL(window.location.href);
 export let gameId = url.searchParams.get('id');
@@ -50,7 +52,7 @@ if (!game) {
     clicks.play();
     clicks.draw();
 
-    onMessageHandler();
+    onMessageHandler(game);
 }
 
 function prepareGame() {
@@ -114,8 +116,9 @@ function prepareGame() {
        // console.log('discardPile is', game.discardPile)
 
         const controllerSection = document.querySelector('.controller-section');
-        const controller = build.indicator(game.players);
+        const controller = build.gamePanel(game.players);
         controllerSection.appendChild(controller);
+        updateGamePanel(game.currentPlayerId, game.players);
     }
 }
 

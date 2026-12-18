@@ -1,3 +1,6 @@
+import {guestId} from "../../../../../shared/guest-manager.js";
+
+
 export const build = {
    cardFront(cardData) {
         const card = document.createElement('div');
@@ -99,46 +102,68 @@ export const build = {
       return container;
     },
 
-    indicator(players) {
-        const controller = document.createElement('div');
-        controller.classList.add('two-player-controller');
-        controller.innerHTML = `
-            <div class="card-scanner">
-              <div class="card-scanner__box">
-                <div class="card-scanner__corner card-scanner__corner--top-left"></div>
-                <div class="card-scanner__corner card-scanner__corner--top-right"></div>
-                <div class="card-scanner__corner card-scanner__corner--bottom-left"></div>
-                <div class="card-scanner__corner card-scanner__corner--bottom-right"></div>
-                <div class="card-scanner__laser-trail"></div>
-                <div class="card-scanner__laser-beam"></div>
-              </div>
-            </div>
+    cardScanner() {
+       const scanner = document.createElement('div');
+       scanner.classList.add('card-scanner');
+       scanner.innerHTML = `
+          <div class="card-scanner__box">
+             <div class="card-scanner__corner card-scanner__corner--top-left"></div>
+             <div class="card-scanner__corner card-scanner__corner--top-right"></div>
+             <div class="card-scanner__corner card-scanner__corner--bottom-left"></div>
+             <div class="card-scanner__corner card-scanner__corner--bottom-right"></div>
+             <div class="card-scanner__laser-trail"></div>
+             <div class="card-scanner__laser-beam"></div>
+             <div class="card-scanner__card-slot"></div>
+             <div class="card-scanner__result-icon"></div>
+          </div>
+       `;
+       return scanner;
+    },
 
-            <div class='player-wrapper opponent'>
-                <div class='avatar-container'>
-                    <img class='avatar-img' src='/HOME/images/dyn-pro.jpeg' alt='User avatar'>
+    gamePanel(players) {
+       const me = players.find(player => player.id === guestId) || players[0];
+       const opponent = players.find(player => player.id !== guestId) || players[1];
+    
+       const panel = document.createElement('div');
+       panel.classList.add('game-panel', 'game-panel--two-player');
+       panel.innerHTML = `
+          <div class="game-panel__scanner-area">
+             <p class="game-panel__scanner-reason"></p>
+          </div>
+    
+          <div class="game-panel__match-info">
+             <div class="game-panel__player game-panel__player--opponent">
+                <div class="game-panel__avatar">
+                   <img class="game-panel__avatar-img" src="/HOME/images/dyn-pro.jpeg" alt="Opponent avatar">
                 </div>
-                <div class='player-info'>
-                    <span class='name'>${players[1].name}</span>
-                    <span class='card-count'>${players[1].hand.length} cards</span>
+                <div class="game-panel__player-info">
+                   <span class="game-panel__player-name">${opponent.name}</span>
+                   <span class="game-panel__card-count">${opponent.hand.length} cards</span>
                 </div>
-            </div>
-            
-            <div class='manager turn-indicator'>
-                <p class='message'>Your turn</p>
-                <button class='pass-btn'>Pass</button>
-            </div>
-            
-            <div class='player-wrapper me active'>
-                <div class='avatar-container'>
-                    <img class='avatar-img' src='/HOME/images/dyn-rookie.jpeg' alt='User avatar'>
+             </div>
+    
+             <div class="game-panel__status">
+                <p class="game-panel__status-text">Your turn</p>
+                <button class="game-panel__pass-btn">Pass</button>
+             </div>
+    
+             <div class="game-panel__player game-panel__player--self game-panel__player--active">
+                <div class="game-panel__avatar">
+                   <img class="game-panel__avatar-img" src="/HOME/images/dyn-rookie.jpeg" alt="Your avatar">
                 </div>
-                <div class='player-info'>
-                    <span class='name'>${players[0].name}</span>
-                    <span class='card-count'>${players[0].hand.length} cards</span>
+                <div class="game-panel__player-info">
+                   <span class="game-panel__player-name">${me.name}</span>
+                   <span class="game-panel__card-count">${me.hand.length} cards</span>
                 </div>
-            </div>
-        `;
-        return controller;
-    }
+             </div>
+          </div>
+       `;
+    
+       // Prepend the standalone card-scanner component above the reason text
+       const scannerArea = panel.querySelector('.game-panel__scanner-area');
+       scannerArea.prepend(this.cardScanner());
+    
+       return panel;
+    },
+
 }

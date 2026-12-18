@@ -1,8 +1,13 @@
 .card-scanner {
   width: 100%;
   height: 70px;
-  display: none;
+  /* display: none; */
+}
 
+.card-scanner--scanning,
+.card-scanner--valid,
+.card-scanner--invalid {
+  display: block;
 }
 
 .card-scanner__box {
@@ -11,6 +16,17 @@
   height: 100%;
   border-radius: 12px;
   overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.card-scanner__card-slot {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transform: scale(0.55);
+  pointer-events: none;
 }
 
 .card-scanner__corner {
@@ -18,6 +34,16 @@
   position: absolute;
   width: 10px;
   height: 10px;
+  z-index: 12;
+  transition: border-color 0.2s ease;
+}
+
+.card-scanner--valid .card-scanner__corner {
+  border-color: #10b981;
+}
+
+.card-scanner--invalid .card-scanner__corner {
+  border-color: #ef4444;
 }
 
 .card-scanner__corner--top-left {
@@ -60,6 +86,11 @@
   top: 4px;
   background: linear-gradient(to bottom, rgba(34, 211, 238, 0.30), rgba(34, 211, 238, 0));
   z-index: 9;
+  display: none;
+}
+
+.card-scanner--scanning .card-scanner__laser-trail {
+  display: block;
   animation: laserTrailSweep 0.8s linear infinite;
 }
 
@@ -72,7 +103,58 @@
   background: linear-gradient(90deg, transparent 0%, rgba(34, 211, 238, 0.85) 22%, #a5f3fc 50%, rgba(34, 211, 238, 0.85) 78%, transparent 100%);
   box-shadow: 0 0 18px 4px rgba(34, 211, 238, 0.85);
   z-index: 10;
+  display: none;
+}
+
+.card-scanner--scanning .card-scanner__laser-beam {
+  display: block;
   animation: laserSweep 0.8s linear infinite;
+}
+
+.card-scanner__result-icon {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  font-size: 18px;
+  font-weight: 700;
+  z-index: 15;
+}
+
+.card-scanner--valid .card-scanner__result-icon {
+  display: flex;
+  background: rgba(16, 185, 129, 0.9);
+  color: #ffffff;
+  box-shadow: 0 0 12px rgba(16, 185, 129, 0.8);
+}
+
+.card-scanner--valid .card-scanner__result-icon::before {
+  content: "✓";
+}
+
+.card-scanner--invalid .card-scanner__result-icon {
+  display: flex;
+  background: rgba(239, 68, 68, 0.9);
+  color: #ffffff;
+  box-shadow: 0 0 12px rgba(239, 68, 68, 0.8);
+}
+
+.card-scanner--invalid .card-scanner__result-icon::before {
+  content: "✕";
+}
+
+.game-panel__scanner-reason {
+  margin-top: 6px;
+  font-size: 12px;
+  text-align: center;
+  color: #f87171;
+  min-height: 16px;
 }
 
 @keyframes laserSweep {

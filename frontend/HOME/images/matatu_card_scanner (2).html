@@ -1,0 +1,729 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Matatu Card Scanner</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-charcoal: #121212;
+      --bg-surface: #1c1c20;
+      --bg-elevated: #26262c;
+      --border-subtle: rgba(255, 255, 255, 0.12);
+      --text-primary: #f4f4f5;
+      --text-muted: #a1a1aa;
+      --card-width: 146px;
+      --card-height: 206px;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100dvh;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: var(--bg-charcoal);
+      color: var(--text-primary);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      padding: 16px;
+      gap: 16px;
+      overflow-x: hidden;
+    }
+
+    /* Crisp Playing Card Styling */
+    .playing-card {
+      position: relative;
+      width: var(--card-width);
+      height: var(--card-height);
+      background: #ffffff;
+      border-radius: 12px;
+      border: 1px solid rgba(15, 23, 42, 0.16);
+      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.55);
+      user-select: none;
+      flex-shrink: 0;
+    }
+
+    .playing-card.red {
+      color: #dc2626;
+    }
+
+    .playing-card.black {
+      color: #111827;
+    }
+
+    .card-corner {
+      position: absolute;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      line-height: 1.05;
+      font-weight: 800;
+    }
+
+    .card-corner.top-left {
+      top: 8px;
+      left: 9px;
+    }
+
+    .card-corner.bottom-right {
+      bottom: 8px;
+      right: 9px;
+      transform: rotate(180deg);
+    }
+
+    .card-rank {
+      font-size: 1.05rem;
+      letter-spacing: -0.02em;
+    }
+
+    .card-corner-suit {
+      font-size: 0.88rem;
+    }
+
+    .card-center-suit {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      font-size: 2.5rem;
+      line-height: 1;
+    }
+
+    .card-tag {
+      margin-top: 4px;
+      font-size: 0.62rem;
+      font-weight: 800;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      padding: 2px 6px;
+      border-radius: 999px;
+      background: rgba(15, 23, 42, 0.08);
+      color: #1e293b;
+    }
+
+    /* Card Back Pattern */
+    .card-back {
+      position: relative;
+      width: var(--card-width);
+      height: var(--card-height);
+      border-radius: 12px;
+      background: #1d4ed8;
+      border: 3px solid #ffffff;
+      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.55);
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .card-back-pattern {
+      position: absolute;
+      inset: 5px;
+      border-radius: 8px;
+      border: 1.5px solid rgba(255, 255, 255, 0.45);
+      background-image:
+        repeating-linear-gradient(
+          45deg,
+          rgba(255, 255, 255, 0.14) 0px,
+          rgba(255, 255, 255, 0.14) 2px,
+          transparent 2px,
+          transparent 9px
+        ),
+        repeating-linear-gradient(
+          -45deg,
+          rgba(147, 197, 253, 0.22) 0px,
+          rgba(147, 197, 253, 0.22) 2px,
+          transparent 2px,
+          transparent 9px
+        );
+    }
+
+    .card-back-emblem {
+      position: relative;
+      z-index: 2;
+      background: #1e3a8a;
+      color: #eff6ff;
+      border: 1px solid rgba(255, 255, 255, 0.5);
+      border-radius: 999px;
+      padding: 4px 10px;
+      font-size: 0.68rem;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+    }
+
+    /* QR-Style Top-to-Bottom Laser Scanner Box */
+    .scanner-stage {
+      position: relative;
+      width: min(94vw, 420px);
+      height: 340px;
+      border-radius: 24px;
+      background: radial-gradient(circle at center, rgba(34, 211, 238, 0.08), rgba(15, 15, 19, 0.96));
+      border: 1px solid var(--border-subtle);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      box-shadow: inset 0 0 44px rgba(0, 0, 0, 0.78), 0 18px 38px rgba(0, 0, 0, 0.65);
+      transition: border-color 0.25s ease, background 0.25s ease, box-shadow 0.25s ease;
+    }
+
+    .scanner-stage.scan-success {
+      background: radial-gradient(circle at center, rgba(16, 185, 129, 0.14), rgba(12, 24, 20, 0.96));
+      border-color: rgba(52, 211, 153, 0.55);
+      box-shadow: inset 0 0 44px rgba(16, 185, 129, 0.18), 0 18px 38px rgba(0, 0, 0, 0.65);
+    }
+
+    .scanner-stage.scan-fail {
+      background: radial-gradient(circle at center, rgba(239, 68, 68, 0.16), rgba(26, 13, 15, 0.96));
+      border-color: rgba(248, 113, 113, 0.58);
+      box-shadow: inset 0 0 44px rgba(239, 68, 68, 0.2), 0 18px 38px rgba(0, 0, 0, 0.65);
+    }
+
+    .qr-corner {
+      position: absolute;
+      width: 38px;
+      height: 38px;
+      border-color: #22d3ee;
+      border-style: solid;
+      z-index: 8;
+      pointer-events: none;
+      transition: border-color 0.25s ease;
+    }
+
+    .scanner-stage.scan-success .qr-corner {
+      border-color: #34d399;
+    }
+
+    .scanner-stage.scan-fail .qr-corner {
+      border-color: #f87171;
+    }
+
+    .qr-corner.tl {
+      top: 14px;
+      left: 14px;
+      border-width: 4px 0 0 4px;
+      border-top-left-radius: 12px;
+    }
+
+    .qr-corner.tr {
+      top: 14px;
+      right: 14px;
+      border-width: 4px 4px 0 0;
+      border-top-right-radius: 12px;
+    }
+
+    .qr-corner.bl {
+      bottom: 14px;
+      left: 14px;
+      border-width: 0 0 4px 4px;
+      border-bottom-left-radius: 12px;
+    }
+
+    .qr-corner.br {
+      bottom: 14px;
+      right: 14px;
+      border-width: 0 4px 4px 0;
+      border-bottom-right-radius: 12px;
+    }
+
+    .laser-beam {
+      position: absolute;
+      left: 12px;
+      right: 12px;
+      height: 4px;
+      top: 14px;
+      background: linear-gradient(
+        90deg,
+        transparent 0%,
+        rgba(34, 211, 238, 0.85) 22%,
+        #a5f3fc 50%,
+        rgba(34, 211, 238, 0.85) 78%,
+        transparent 100%
+      );
+      box-shadow: 0 0 18px 4px rgba(34, 211, 238, 0.85);
+      z-index: 10;
+      pointer-events: none;
+      opacity: 0;
+    }
+
+    .laser-beam.active {
+      opacity: 1;
+      animation: qrTopToBottomSweep 0.8s linear infinite;
+    }
+
+    .scanner-stage.scan-success .laser-beam {
+      background: linear-gradient(
+        90deg,
+        transparent 0%,
+        rgba(52, 211, 153, 0.85) 22%,
+        #a7f3d0 50%,
+        rgba(52, 211, 153, 0.85) 78%,
+        transparent 100%
+      );
+      box-shadow: 0 0 18px 4px rgba(52, 211, 153, 0.85);
+    }
+
+    .scanner-stage.scan-fail .laser-beam {
+      background: linear-gradient(
+        90deg,
+        transparent 0%,
+        rgba(248, 113, 113, 0.85) 22%,
+        #fecaca 50%,
+        rgba(248, 113, 113, 0.85) 78%,
+        transparent 100%
+      );
+      box-shadow: 0 0 18px 4px rgba(248, 113, 113, 0.85);
+    }
+
+    .laser-glow-trail {
+      position: absolute;
+      left: 14px;
+      right: 14px;
+      height: 38px;
+      top: 14px;
+      background: linear-gradient(
+        to bottom,
+        rgba(34, 211, 238, 0.3),
+        rgba(34, 211, 238, 0)
+      );
+      z-index: 9;
+      pointer-events: none;
+      opacity: 0;
+    }
+
+    .laser-glow-trail.active {
+      opacity: 1;
+      animation: qrTrailTopToBottom 0.8s linear infinite;
+    }
+
+    .scanner-stage.scan-success .laser-glow-trail {
+      background: linear-gradient(
+        to bottom,
+        rgba(52, 211, 153, 0.3),
+        rgba(52, 211, 153, 0)
+      );
+    }
+
+    .scanner-stage.scan-fail .laser-glow-trail {
+      background: linear-gradient(
+        to bottom,
+        rgba(248, 113, 113, 0.3),
+        rgba(248, 113, 113, 0)
+      );
+    }
+
+    @keyframes qrTopToBottomSweep {
+      0% {
+        top: 16px;
+      }
+      100% {
+        top: calc(100% - 20px);
+      }
+    }
+
+    @keyframes qrTrailTopToBottom {
+      0% {
+        top: 16px;
+      }
+      100% {
+        top: calc(100% - 54px);
+      }
+    }
+
+    .card-mount {
+      position: relative;
+      z-index: 4;
+      transform: scale(1.24);
+      transition: transform 0.2s ease;
+    }
+
+    .card-mount::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      border-radius: 12px;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.25s ease, background-color 0.25s ease;
+      z-index: 6;
+    }
+
+    .scanner-stage.scan-success .card-mount::after {
+      opacity: 1;
+      background-color: rgba(16, 185, 129, 0.22);
+      box-shadow: inset 0 0 18px rgba(52, 211, 153, 0.45);
+    }
+
+    .scanner-stage.scan-fail .card-mount::after {
+      opacity: 1;
+      background-color: rgba(239, 68, 68, 0.24);
+      box-shadow: inset 0 0 18px rgba(248, 113, 113, 0.45);
+    }
+  </style>
+</head>
+<body>
+  <!-- Header -->
+  <header class="w-full max-w-md flex items-center justify-between bg-[#1c1c20] border border-white/10 rounded-2xl px-4 py-3">
+    <div class="flex items-center gap-2.5">
+      <span class="text-cyan-400 text-lg font-extrabold" aria-hidden="true">⌖</span>
+      <div>
+        <h1 class="text-base font-extrabold tracking-tight text-white leading-tight">Matatu Card Scanner</h1>
+        <p id="scanStatusPill" class="text-xs text-cyan-300 font-semibold">Ready to scan</p>
+      </div>
+    </div>
+    <div class="flex items-center gap-2">
+      <button
+        id="toggleFaceBtn"
+        type="button"
+        class="px-3 py-2 rounded-xl bg-[#26262c] hover:bg-[#32323a] border border-white/10 text-xs font-bold text-zinc-200 transition cursor-pointer"
+      >
+        Flip Back
+      </button>
+      <button
+        id="rescanBtn"
+        type="button"
+        class="px-3 py-2 rounded-xl bg-cyan-500/15 hover:bg-cyan-500/25 border border-cyan-400/40 text-xs font-bold text-cyan-200 transition cursor-pointer"
+      >
+        Rescan
+      </button>
+    </div>
+  </header>
+
+  <!-- Main Scanner Viewport -->
+  <main class="w-full max-w-md flex flex-col items-center gap-4">
+    <div id="scannerStage" class="scanner-stage" role="region" aria-label="Top to bottom card scanner viewport">
+      <span class="qr-corner tl"></span>
+      <span class="qr-corner tr"></span>
+      <span class="qr-corner bl"></span>
+      <span class="qr-corner br"></span>
+      <div id="laserTrail" class="laser-glow-trail active"></div>
+      <div id="laserBeam" class="laser-beam active"></div>
+      <div id="cardMount" class="card-mount"></div>
+    </div>
+
+    <!-- Readout Panel -->
+    <section
+      id="readoutPanel"
+      aria-live="polite"
+      class="w-full bg-[#1c1c20] border border-white/10 rounded-2xl p-4 flex flex-col gap-1.5 shadow-lg transition-colors duration-200"
+    >
+      <div class="flex items-center justify-between gap-2">
+        <span id="readoutTitle" class="text-base font-extrabold text-white">Scanning...</span>
+        <span id="readoutBadge" class="text-xs font-bold px-2.5 py-1 rounded-full bg-cyan-500/15 text-cyan-300 border border-cyan-400/30 transition-colors duration-200">
+          TOP → BOTTOM
+        </span>
+      </div>
+      <p id="readoutRule" class="text-sm text-zinc-300 leading-relaxed">
+        Aligning laser from top edge to bottom edge to decode Matatu card properties.
+      </p>
+      <div class="pt-2 mt-1 border-t border-white/10 flex items-center gap-2">
+        <button
+          id="simGreenBtn"
+          type="button"
+          class="flex-1 px-3 py-2 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-400/40 text-xs font-extrabold text-emerald-200 transition cursor-pointer"
+        >
+          Simulate Green (Pass)
+        </button>
+        <button
+          id="simRedBtn"
+          type="button"
+          class="flex-1 px-3 py-2 rounded-xl bg-red-500/15 hover:bg-red-500/25 border border-red-400/40 text-xs font-extrabold text-red-200 transition cursor-pointer"
+        >
+          Simulate Red (Fail)
+        </button>
+      </div>
+    </section>
+  </main>
+
+  <!-- Sample Matatu Cards Selector -->
+  <footer class="w-full max-w-md bg-[#1c1c20] border border-white/10 rounded-2xl p-3.5">
+    <div class="flex items-center justify-between mb-2.5">
+      <span class="text-xs font-bold uppercase tracking-wider text-zinc-400">Select Card to Scan</span>
+      <span class="text-xs text-zinc-400">Tap any card</span>
+    </div>
+    <div id="cardSelectorGrid" class="flex items-center gap-2 overflow-x-auto pb-1"></div>
+  </footer>
+
+  <script>
+    /**
+     * Suit metadata mapping symbols, colors, and names.
+     */
+    const SUITS = {
+      S: { symbol: '♠', name: 'Spades', color: 'black' },
+      H: { symbol: '♥', name: 'Hearts', color: 'red' },
+      D: { symbol: '♦', name: 'Diamonds', color: 'red' },
+      C: { symbol: '♣', name: 'Clubs', color: 'black' }
+    };
+
+    /**
+     * Representative Ugandan Matatu deck samples including key action & cutting cards
+     * and one simulated unreadable/damaged card to demonstrate failed scan states.
+     */
+    const SAMPLE_CARDS = [
+      { rank: '7', suit: 'D', title: '7 of Diamonds (Kata Cutter)', pts: 0, rule: 'Cutting Card: Triggers an immediate lowest-points showdown in Ugandan Matatu.' },
+      { rank: '2', suit: 'H', title: '2 of Hearts (Pick Two)', pts: 20, rule: 'Attack Card: Next player must draw 2 cards or stack another 2 to pass the penalty.' },
+      { rank: 'A', suit: 'S', title: 'Ace of Spades (Wild Suit)', pts: 15, rule: 'Wild Card: Sets the active suit (♠, ♥, ♦, ♣) for the next play.' },
+      { rank: '8', suit: 'C', title: '8 of Clubs (Skip / Jump)', pts: 8, rule: 'Skip Card: Skips the opponent\'s turn so you immediately play again.' },
+      { rank: 'J', suit: 'D', title: 'Jack of Diamonds (Skip / Jump)', pts: 10, rule: 'Skip Card: Skips the opponent\'s turn and grants an extra play.' },
+      { rank: 'K', suit: 'H', title: 'King of Hearts', pts: 10, rule: 'Standard high card: Match rank K or suit Hearts (♥).' },
+      { rank: '5', suit: 'C', title: '5 of Clubs', pts: 5, rule: 'Standard card: Match rank 5 or suit Clubs (♣).' },
+      { rank: '?', suit: 'S', title: 'Scuffed / Unreadable Card', pts: 0, shouldFail: true, rule: 'Scan Failed: Surface crease or glare prevented top-to-bottom rank/suit verification.' }
+    ];
+
+    const state = {
+      selectedIndex: 0,
+      showBack: false,
+      scanTimeoutId: null
+    };
+
+    const dom = {
+      scannerStage: document.getElementById('scannerStage'),
+      cardMount: document.getElementById('cardMount'),
+      laserBeam: document.getElementById('laserBeam'),
+      laserTrail: document.getElementById('laserTrail'),
+      scanStatusPill: document.getElementById('scanStatusPill'),
+      readoutPanel: document.getElementById('readoutPanel'),
+      readoutTitle: document.getElementById('readoutTitle'),
+      readoutBadge: document.getElementById('readoutBadge'),
+      readoutRule: document.getElementById('readoutRule'),
+      toggleFaceBtn: document.getElementById('toggleFaceBtn'),
+      rescanBtn: document.getElementById('rescanBtn'),
+      simGreenBtn: document.getElementById('simGreenBtn'),
+      simRedBtn: document.getElementById('simRedBtn'),
+      cardSelectorGrid: document.getElementById('cardSelectorGrid')
+    };
+
+    /**
+     * Returns a concise Matatu badge tag for special cards.
+     */
+    function getCardTag(card) {
+      if (card.rank === '7' && card.suit === 'D') return 'KATA';
+      if (card.rank === '2') return 'PICK 2';
+      if (card.rank === 'A') return 'WILD';
+      if (card.rank === '8' || card.rank === 'J') return 'SKIP';
+      return '';
+    }
+
+    /**
+     * Renders the front face HTML for a playing card.
+     */
+    function renderCardFace(card) {
+      const suitMeta = SUITS[card.suit] || SUITS.S;
+      const tag = getCardTag(card);
+      return `
+        <div class="playing-card ${suitMeta.color}">
+          <div class="card-corner top-left">
+            <span class="card-rank">${card.rank}</span>
+            <span class="card-corner-suit">${suitMeta.symbol}</span>
+          </div>
+          <div class="card-center-suit">
+            <span>${suitMeta.symbol}</span>
+            ${tag ? `<span class="card-tag">${tag}</span>` : ''}
+          </div>
+          <div class="card-corner bottom-right">
+            <span class="card-rank">${card.rank}</span>
+            <span class="card-corner-suit">${suitMeta.symbol}</span>
+          </div>
+        </div>
+      `;
+    }
+
+    /**
+     * Renders the patterned blue card back HTML.
+     */
+    function renderCardBack() {
+      return `
+        <div class="card-back" aria-label="Face-down card back">
+          <div class="card-back-pattern"></div>
+          <span class="card-back-emblem">MATATU</span>
+        </div>
+      `;
+    }
+
+    /**
+     * Renders the horizontal card preset buttons at the bottom of the screen.
+     */
+    function renderSelectorStrip() {
+      dom.cardSelectorGrid.innerHTML = '';
+      SAMPLE_CARDS.forEach((card, idx) => {
+        const suitMeta = SUITS[card.suit] || SUITS.S;
+        const isSelected = idx === state.selectedIndex;
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = [
+          'px-3 py-2 rounded-xl border text-xs font-extrabold whitespace-nowrap transition cursor-pointer flex items-center gap-1.5',
+          isSelected
+            ? 'bg-cyan-500/20 border-cyan-400 text-white'
+            : 'bg-[#26262c] hover:bg-[#32323a] border-white/10 text-zinc-200'
+        ].join(' ');
+        const colorClass = suitMeta.color === 'red' ? 'text-red-400' : 'text-zinc-200';
+        btn.innerHTML = `
+          <span>${card.rank}</span>
+          <span class="${colorClass}">${suitMeta.symbol}</span>
+          ${card.shouldFail ? '<span class="text-red-300">(Fail)</span>' : ''}
+        `;
+        btn.addEventListener('click', () => {
+          state.selectedIndex = idx;
+          state.showBack = false;
+          dom.toggleFaceBtn.textContent = 'Flip Back';
+          startTopToBottomScan();
+        });
+        dom.cardSelectorGrid.appendChild(btn);
+      });
+    }
+
+    /**
+     * Applies visual state ("scanning" | "success" | "fail") to the scanner and readout.
+     */
+    function setScanOutcomeTheme(outcome) {
+      dom.scannerStage.classList.remove('scan-success', 'scan-fail');
+      dom.readoutPanel.classList.remove('border-emerald-400/45', 'border-red-400/45', 'border-white/10');
+      dom.scanStatusPill.classList.remove('text-cyan-300', 'text-emerald-300', 'text-red-300');
+      dom.readoutBadge.classList.remove(
+        'bg-cyan-500/15', 'text-cyan-300', 'border-cyan-400/30',
+        'bg-emerald-500/15', 'text-emerald-300', 'border-emerald-400/35',
+        'bg-red-500/15', 'text-red-300', 'border-red-400/35'
+      );
+
+      if (outcome === 'success') {
+        dom.scannerStage.classList.add('scan-success');
+        dom.readoutPanel.classList.add('border-emerald-400/45');
+        dom.scanStatusPill.classList.add('text-emerald-300');
+        dom.readoutBadge.classList.add('bg-emerald-500/15', 'text-emerald-300', 'border-emerald-400/35');
+      } else if (outcome === 'fail') {
+        dom.scannerStage.classList.add('scan-fail');
+        dom.readoutPanel.classList.add('border-red-400/45');
+        dom.scanStatusPill.classList.add('text-red-300');
+        dom.readoutBadge.classList.add('bg-red-500/15', 'text-red-300', 'border-red-400/35');
+      } else {
+        dom.readoutPanel.classList.add('border-white/10');
+        dom.scanStatusPill.classList.add('text-cyan-300');
+        dom.readoutBadge.classList.add('bg-cyan-500/15', 'text-cyan-300', 'border-cyan-400/30');
+      }
+    }
+
+    /**
+     * Immediately applies a simulated scan outcome ("success" or "fail")
+     * with the subtle greenish or reddish card overlay and readout update.
+     */
+    function applySimulatedOutcome(outcome) {
+      if (state.scanTimeoutId) {
+        clearTimeout(state.scanTimeoutId);
+        state.scanTimeoutId = null;
+      }
+
+      const card = SAMPLE_CARDS[state.selectedIndex] || SAMPLE_CARDS[0];
+      dom.cardMount.innerHTML = state.showBack ? renderCardBack() : renderCardFace(card);
+      dom.laserBeam.classList.remove('active');
+      dom.laserTrail.classList.remove('active');
+
+      if (outcome === 'success') {
+        const suitMeta = SUITS[card.suit];
+        setScanOutcomeTheme('success');
+        dom.scanStatusPill.textContent = 'Simulated scan • Greenish pass';
+        dom.readoutTitle.textContent = state.showBack ? `${card.rank}${suitMeta.symbol} (Simulated Pass)` : card.title;
+        dom.readoutBadge.textContent = `SIMULATED PASS • ${suitMeta.symbol} ${card.pts} PTS`;
+        dom.readoutRule.textContent = card.shouldFail
+          ? `Simulated override: Card read cleanly as ${card.rank} of ${suitMeta.name} (${suitMeta.symbol}).`
+          : card.rule;
+      } else {
+        setScanOutcomeTheme('fail');
+        dom.scanStatusPill.textContent = 'Simulated scan • Reddish fail';
+        dom.readoutTitle.textContent = state.showBack ? 'Simulated Scan Failure (Back)' : `Scan Failed: ${card.title}`;
+        dom.readoutBadge.textContent = 'SIMULATED FAIL';
+        dom.readoutRule.textContent = 'Simulated failure: Card alignment or surface contrast could not be verified.';
+      }
+    }
+
+    /**
+     * Triggers a fresh top-to-bottom laser scan on the active card.
+     */
+    function startTopToBottomScan() {
+      try {
+        if (state.scanTimeoutId) {
+          clearTimeout(state.scanTimeoutId);
+          state.scanTimeoutId = null;
+        }
+
+        const card = SAMPLE_CARDS[state.selectedIndex] || SAMPLE_CARDS[0];
+        dom.cardMount.innerHTML = state.showBack ? renderCardBack() : renderCardFace(card);
+
+        setScanOutcomeTheme('scanning');
+
+        // Restart CSS top-to-bottom sweep cleanly
+        dom.laserBeam.classList.remove('active');
+        dom.laserTrail.classList.remove('active');
+        void dom.laserBeam.offsetWidth;
+        dom.laserBeam.classList.add('active');
+        dom.laserTrail.classList.add('active');
+
+        dom.scanStatusPill.textContent = 'Scanning top → bottom...';
+        dom.readoutTitle.textContent = 'Scanning Card...';
+        dom.readoutBadge.textContent = 'IN PROGRESS';
+        dom.readoutRule.textContent = 'Sweeping laser beam from top edge to bottom edge.';
+
+        renderSelectorStrip();
+
+        state.scanTimeoutId = setTimeout(() => {
+          if (state.showBack) {
+            setScanOutcomeTheme('fail');
+            dom.scanStatusPill.textContent = 'Scan failed • Face-down';
+            dom.readoutTitle.textContent = 'Unreadable Card Back';
+            dom.readoutBadge.textContent = 'FAILED';
+            dom.readoutRule.textContent = 'Card is face-down. Flip face-up so rank and suit can be verified.';
+            return;
+          }
+
+          if (card.shouldFail) {
+            setScanOutcomeTheme('fail');
+            dom.scanStatusPill.textContent = 'Scan failed';
+            dom.readoutTitle.textContent = card.title;
+            dom.readoutBadge.textContent = 'FAILED';
+            dom.readoutRule.textContent = card.rule;
+            return;
+          }
+
+          const suitMeta = SUITS[card.suit];
+          setScanOutcomeTheme('success');
+          dom.scanStatusPill.textContent = 'Scan successful';
+          dom.readoutTitle.textContent = card.title;
+          dom.readoutBadge.textContent = `VERIFIED • ${suitMeta.symbol} ${card.pts} PTS`;
+          dom.readoutRule.textContent = card.rule;
+        }, 800);
+      } catch (err) {
+        setScanOutcomeTheme('fail');
+        dom.scanStatusPill.textContent = 'Scanner error';
+        dom.readoutTitle.textContent = 'Unable to scan card';
+        dom.readoutBadge.textContent = 'ERROR';
+        dom.readoutRule.textContent = err && err.message ? err.message : 'Unexpected scanner error.';
+      }
+    }
+
+    dom.rescanBtn.addEventListener('click', startTopToBottomScan);
+    dom.simGreenBtn.addEventListener('click', () => applySimulatedOutcome('success'));
+    dom.simRedBtn.addEventListener('click', () => applySimulatedOutcome('fail'));
+
+    dom.toggleFaceBtn.addEventListener('click', () => {
+      state.showBack = !state.showBack;
+      dom.toggleFaceBtn.textContent = state.showBack ? 'Show Face' : 'Flip Back';
+      startTopToBottomScan();
+    });
+
+    window.addEventListener('DOMContentLoaded', () => {
+      startTopToBottomScan();
+    });
+  </script>
+</body>
+</html>
