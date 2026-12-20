@@ -102,8 +102,8 @@ export const build = {
       return container;
     },
 
-    cardScanner() {
-       const scanner = document.createElement('div');
+   cardScanner() {
+      const scanner = document.createElement('div');
        scanner.classList.add('card-scanner');
        scanner.innerHTML = `
           <div class="card-scanner__box">
@@ -120,50 +120,56 @@ export const build = {
        return scanner;
     },
 
-    gamePanel(players) {
-       const me = players.find(player => player.id === guestId) || players[0];
-       const opponent = players.find(player => player.id !== guestId) || players[1];
-    
-       const panel = document.createElement('div');
-       panel.classList.add('game-panel', 'game-panel--two-player');
-       panel.innerHTML = `
-          <div class="game-panel__scanner-area">
-             <p class="game-panel__scanner-reason"></p>
-          </div>
-    
-          <div class="game-panel__match-info">
-             <div class="game-panel__player game-panel__player--opponent">
-                <div class="game-panel__avatar">
-                   <img class="game-panel__avatar-img" src="/HOME/images/dyn-pro.jpeg" alt="Opponent avatar">
-                </div>
-                <div class="game-panel__player-info">
-                   <span class="game-panel__player-name">${opponent.name}</span>
-                   <span class="game-panel__card-count">${opponent.hand.length} cards</span>
-                </div>
+  gamePanel(players) {
+    const me = players.find(player => player.id === guestId) || players[0];
+    const opponent = players.find(player => player.id !== guestId) || players[1];
+   
+    const panel = document.createElement('div');
+    panel.classList.add('game-panel', 'game-panel--two-player');
+    panel.innerHTML = `
+       <div class="game-panel__scanner-area"></div>
+   
+       <div class="game-panel__match-info">
+          <div class="game-panel__player game-panel__player--opponent">
+             <div class="game-panel__avatar">
+                <img class="game-panel__avatar-img" src="/HOME/images/dyn-pro.jpeg" alt="Opponent avatar">
              </div>
-    
-             <div class="game-panel__status">
-                <p class="game-panel__status-text">Your turn</p>
-                <button class="game-panel__pass-btn">Pass</button>
-             </div>
-    
-             <div class="game-panel__player game-panel__player--self game-panel__player--active">
-                <div class="game-panel__avatar">
-                   <img class="game-panel__avatar-img" src="/HOME/images/dyn-rookie.jpeg" alt="Your avatar">
-                </div>
-                <div class="game-panel__player-info">
-                   <span class="game-panel__player-name">${me.name}</span>
-                   <span class="game-panel__card-count">${me.hand.length} cards</span>
-                </div>
+             <div class="game-panel__player-info">
+                <span class="game-panel__player-name">${opponent.name}</span>
+                <span class="game-panel__card-count">${opponent.hand.length} cards</span>
              </div>
           </div>
-       `;
-    
-       // Prepend the standalone card-scanner component above the reason text
-       const scannerArea = panel.querySelector('.game-panel__scanner-area');
-       scannerArea.prepend(this.cardScanner());
-    
-       return panel;
-    },
+   
+          <div class="game-panel__player game-panel__player--self game-panel__player--active">
+             <div class="game-panel__avatar">
+                <img class="game-panel__avatar-img" src="/HOME/images/dyn-rookie.jpeg" alt="Your avatar">
+             </div>
+             <div class="game-panel__player-info">
+                <span class="game-panel__player-name">${me.name}</span>
+                <span class="game-panel__card-count">${me.hand.length} cards</span>
+             </div>
+          </div>
+       </div>
+    `;
+   
+    const scannerArea = panel.querySelector('.game-panel__scanner-area');
+    scannerArea.appendChild(this.cardScanner());
+   
+    return panel;
+   },
+
+
+   actionBar() {
+      const actionBar = document.createElement('div');
+      actionBar.classList.add('action-bar');
+      actionBar.innerHTML = `
+         <p class="action-bar__text">Your turn</p>
+         <div class="action-bar__buttons">
+            <button class="action-bar__btn action-bar__btn--pick" type="button">Pick</button>
+            <button class="action-bar__btn action-bar__btn--pass action-bar__btn--hidden" type="button">Pass</button>
+         </div>
+      `;
+      return actionBar;
+   }
 
 }

@@ -7,6 +7,7 @@ import { clicks } from "./modules/handlers/click-handler.js";
 import { guestId } from "../../shared/guest-manager.js";
 import {onMessageHandler} from "./modules/handlers/on-message-handler.js";
 import {updateGamePanel} from "./modules/handlers/on-message-handler.js";
+import {helpers} from "./modules/helpers.js";
 
 
 let url = new URL(window.location.href);
@@ -51,6 +52,7 @@ if (!game) {
     
     clicks.play();
     clicks.draw();
+    clicks.pass();
 
     onMessageHandler(game);
 }
@@ -119,6 +121,10 @@ function prepareGame() {
         const controller = build.gamePanel(game.players);
         controllerSection.appendChild(controller);
         updateGamePanel(game.currentPlayerId, game.players);
+        const actionBar = build.actionBar();
+        const appWrapper = document.querySelector('.app-wrapper');
+        appWrapper.appendChild(actionBar);
+        helpers.positionActionBar();
     }
 }
 

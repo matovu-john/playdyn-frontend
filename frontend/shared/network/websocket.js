@@ -1,17 +1,40 @@
 import { WEBSOCKET_URL } from "../config/config.js";
-import {guestId} from "../guest-manager.js";
+import { guestId } from "../guest-manager.js";
 
 let socket = null;
 let queue = [];
-//console.log(socket)
+let messageListeners = []; // Store callbacks so they survive reconnects
+let reconnectAttempts = 0;
 
 function connect() {
     socket = new WebSocket(WEBSOCKET_URL);
-    socket.addEventListener('open', ()=> {
-        console.log('Successfully connected to Playdyn backend with WEBSOCKET_URL', WEBSOCKET_URL);
-        socket.send(JSON.stringify({type: 'storeUser', userId: guestId}));
+
+    socket.addEventListener('open', () => {
+        console.log('Successfully connected to Playdyn backend');
+        reconnectAttempts = 0; // Reset timer backoff on success
+
+        // Re-register this user on the server
+        socket.send(JSON.stringify({ type: 'storeUser', userId: guestId }));
+
+        // Flush any queued messages
         queue.forEach(msg => socket.send(JSON.stringify(msg)));
         queue = [];
+    });
+
+    // Forward incoming messages to all registered callbacks
+    socket.addEventListener('message', (event) => {
+        const data = JSON.parse(event.data);
+        messageListeners.forEach(callback => callback(data));
+    });
+
+    // Attach close listener to EVERY new socket instance
+    socket.addEventListener('close', () => {
+        // Exponential backoff (1s, 2s, 4s... max 15s) + random jitter
+        const delay = Math.min(1000 * Math.pow(2, reconnectAttempts), 15000) + Math.random() * 1000;
+        reconnectAttempts++;
+
+        console.log(`Connection closed. Reconnecting in ${Math.round(delay)}ms...`);
+        setTimeout(connect, delay);
     });
 }
 
@@ -28,13 +51,5 @@ export function sendMessage(message) {
 }
 
 export function onMessage(callback) {
-    socket.addEventListener('message', (event) => {
-        callback(JSON.parse(event.data));
-    });
+    messageListeners.push(callback);
 }
-//onMessage();
-
-socket.addEventListener('close', ()=> {
-    setTimeout(connect, 3000);
-    alert('Connection closed, refreshing the page might fix it');
-});
