@@ -1,3 +1,5 @@
+import {build} from "./builders/ui/build.js";
+
 export const helpers = {
     positionActionBar() {
     const wrapper = document.querySelector('.app-wrapper');
@@ -19,6 +21,41 @@ export const helpers = {
   
     actionBar.style.left = `${centerX}px`;
     actionBar.style.top = `${midpointY}px`;
+  },
+
+  renderSuitMenu(playerId) {
+     document.querySelector('.suit-menu')?.remove();
+  
+     const hand = document.getElementById(playerId);
+     const suitMenu = build.suits();
+     document.body.appendChild(suitMenu);
+  
+     const handRect = hand.getBoundingClientRect();
+     const menuRect = suitMenu.getBoundingClientRect();
+     const isTopHand = handRect.top < window.innerHeight / 2;
+     const gap = 4;
+  
+     if (isTopHand) {
+        suitMenu.style.top = `${handRect.bottom + gap}px`;
+      } else {
+        suitMenu.style.top = `${handRect.top - menuRect.height - gap}px`;
+     }
+  
+     suitMenu.style.left = `${handRect.left}px`;
+  },
+
+   formatWinReason(winReason, winnerName, isUserWinner) {
+     const subject = isUserWinner ? 'You' : winnerName;
+  
+     const reasons = {
+        'emptied': `${subject} emptied ${isUserWinner ? 'your' : 'their'} hand first`,
+        'cutter': `${subject} cut the game with fewer points`,
+        'chopped': `${subject} cut the game with fewer points`,
+        'lowest-points': `${subject} had the lowest points`,
+        'draw': 'Both players tied on points'
+     };
+  
+     return reasons[winReason] || `${subject} won the round`;
   }
 
 

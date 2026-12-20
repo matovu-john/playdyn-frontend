@@ -1,0 +1,100 @@
+/* Friend Invitation Box */
+.invite-box {
+  background-color: var(--bg-surface);
+  color: var(--text-primary);
+  border-radius: var(--radius-lg);
+  padding: var(--space-lg);
+  margin: var(--space-lg) var(--space-lg) 0 var(--space-lg);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-md);
+}
+
+.invite-box__header {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xs);
+}
+
+.invite-box__title {
+  margin: 0;
+  font-size: var(--font-lg);
+  color: var(--text-primary);
+}
+
+.invite-box__desc {
+  margin: 0;
+  font-size: var(--font-sm);
+  color: var(--text-secondary);
+  line-height: 1.4;
+}
+
+.invite-box__step {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+}
+
+.invite-box__step--hidden {
+  display: none;
+}
+
+.invite-box__link-row {
+  display: flex;
+  gap: var(--space-sm);
+}
+
+.invite-box__input {
+  flex: 1;
+  min-width: 0;
+  padding: var(--space-sm) var(--space-md);
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--bg-surface-elevated);
+  background-color: var(--bg-main);
+  color: var(--text-primary);
+  font-size: var(--font-sm);
+}
+
+.invite-box__status {
+  margin: 0;
+  font-size: var(--font-sm);
+  color: var(--text-secondary);
+}
+
+.invite-box__status--joined {
+  color: var(--color-warning);
+  font-weight: 600;
+}
+
+.invite-box__btn {
+  padding: var(--space-sm) var(--space-md);
+  border: none;
+  border-radius: var(--radius-sm);
+  font-size: var(--font-md);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.invite-box__btn--primary {
+  background-color: var(--color-primary);
+  color: var(--text-primary);
+}
+
+.invite-box__btn--primary:hover {
+  background-color: var(--color-primary-hover);
+}
+
+.invite-box__btn--secondary {
+  background-color: var(--bg-surface-elevated);
+  color: var(--text-primary);
+  white-space: nowrap;
+}
+
+.invite-box__btn--start {
+  background-color: var(--color-accent-red);
+  color: var(--text-primary);
+}
+
+.invite-box__btn--hidden {
+  display: none;
+}

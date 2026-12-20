@@ -1,0 +1,49 @@
+:root {
+  /* Backgrounds & Surfaces */
+  --bg-main: rgb(40, 0, 0);
+  --bg-surface: rgb(56, 8, 8);
+  --bg-surface-elevated: rgb(78, 16, 16);
+  --bg-overlay: rgba(0, 0, 0, 0.8);
+  --bg-card: rgb(255, 255, 255);
+
+  /* Text Hierarchy */
+  --text-primary: rgb(245, 245, 245);
+  --text-secondary: rgba(245, 245, 245, 0.8);
+  --text-muted: rgba(245, 245, 245, 0.55);
+  --text-inverse: rgb(20, 20, 20);
+
+  /* Brand & Accents */
+  --color-primary: rgb(0, 39, 213);
+  --color-primary-hover: rgb(0, 52, 245);
+  --color-accent-red: rgb(100, 16, 16);
+  --color-danger: rgb(248, 113, 113);
+  --color-warning: rgb(255, 165, 0);
+
+  /* Card Suits */
+  --suit-red: rgb(220, 38, 38);
+  --suit-black: rgb(17, 24, 39);
+
+  /* Spacing Scale */
+  --space-xs: 4px;
+  --space-sm: 8px;
+  --space-md: 16px;
+  --space-lg: 24px;
+  --space-xl: 32px;
+
+  /* Radii */
+  --radius-sm: 4px;
+  --radius-md: 8px;
+  --radius-lg: 12px;
+  --radius-round: 50%;
+
+  /* Typography */
+  --font-xs: 12px;
+  --font-sm: 14px;
+  --font-md: 16px;
+  --font-lg: 18px;
+  --font-xl: 24px;
+
+  /* Card Dimensions */
+  --hero-card-w: 70px;
+  --hero-card-h: 100px;
+}

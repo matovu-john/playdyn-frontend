@@ -1,31 +1,23 @@
-import {API_BASE} from "../config/config.js";
-import {guestId} from "../guest-manager.js";
-import {bots} from "../bots.js";
+import { API_BASE } from "../config/config.js";
+import { guestId } from "../guest-manager.js";
+import { bots } from "../bots.js";
+import { sendMessage } from "./websocket.js";
 
 export const network = {
-    async reqGameCreation(opponents) {
+    reqGameCreation(opponents, gameType = 'matatu') {
         if (!opponents) {
             const i = Math.floor(Math.random() * bots.length);
             opponents = [bots[i]];
         }
 
-        const res = await fetch(`${API_BASE}/api/game-sessions?game-type=matatu&action=create-game`, {
-            headers: {'Content-Type': 'application/json'},
-            method: 'POST',
-            body: JSON.stringify({
-                mode: 'computer',
-                userType: 'guest',
-                guestId: guestId,
-                opponents
-            })
+        return sendMessage({
+            path: '/api/game-sessions',
+            gameType,
+            action: 'create',
+            mode: 'computer',
+            playerId: guestId,
+            opponents
         });
-    
-        if (!res.ok) {
-            console.error(res);
-            return {ok: false, reason: await res.text()}
-        }
-        const gameSession = await res.text();  
-        return {ok: true, gameId: gameSession}
     },
 
     async getBotsData() {
@@ -34,7 +26,6 @@ export const network = {
             console.error(res);
             return 'failed';
         }
-        const data = res.json();
-        return data;
+        return res.json();
     }
-}
+};

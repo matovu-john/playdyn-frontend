@@ -1,73 +1,47 @@
-import {API_BASE} from "../../shared/config/config.js";
-// import {createGameSession} from "../../shared/network/create-matatu-game-session.js";
-import {network} from "../../shared/network/network.js";
-import {modals} from "./modules/builders/modal-builders.js";
-import {build} from "./modules/builders/build.js";
-import {click} from "./modules/click.js";
-import {sendMessage} from "../../shared/network/websocket.js";
-import {onMessage} from "../../shared/network/websocket.js";
-import {guestId} from "../../shared/guest-manager.js";
+import { network } from "../../shared/network/network.js";
+import { build } from "./modules/builders/build.js";
+import { click, setCurrentInviteId } from "./modules/click.js";
+import { onMessage } from "../../shared/network/websocket.js";
 
 const bots = await network.getBotsData();
-console.log('Bots', bots)
 build.botMenu(bots);
 click.playBot();
+click.invite();
 
-function onMessageHandler(message) {
-    onMessage((message) => {
-        console.log('server said', message);
-    });
-}
-onMessageHandler();
+onMessage((message) => {
+    if (message.path !== '/api/invitations') return;
 
-const appWrapper = document.querySelector('.app-wrapper');
+    const createStep = document.querySelector('.invite-box__step--create');
+    const waitingStep = document.querySelector('.invite-box__step--waiting');
+    const linkInput = document.getElementById('invite-link-input');
+    const statusText = document.getElementById('invite-status-text');
+    const startBtn = document.getElementById('start-match-btn');
 
-const matatuLink = document.querySelector('.matatu-link');
-matatuLink.addEventListener('click', async (event) => {
-    event.preventDefault();
-    const url = new URL(matatuLink.href);
-    let path = url.pathname;
-    console.log(path);
-    
-    const game = await network.reqGameCreation();
-    if (!game.ok) {
-        alert(game.reason);
-        return;
+    if (message.action === 'invite-created' && message.ok) {
+        setCurrentInviteId(message.inviteId);
+        const inviteUrl = `${window.location.origin}/invite/index.html?id=${message.inviteId}`;
+
+        if (linkInput) linkInput.value = inviteUrl;
+        createStep?.classList.add('invite-box__step--hidden');
+        waitingStep?.classList.remove('invite-box__step--hidden');
     }
-    url.searchParams.set('id' ,game.gameId);
-    window.location.href = url;
-    
-    //window.location.href = `${link.href}?action=create`;
+
+    if (message.action === 'guest-joined' && message.ok) {
+        if (statusText) {
+            statusText.textContent = `${message.guestName} joined! Ready to start.`;
+            statusText.classList.add('invite-box__status--joined');
+        }
+        startBtn?.classList.remove('invite-box__btn--hidden');
+    }
+
+    if (message.action === 'guest-declined' && message.ok) {
+        if (statusText) {
+            statusText.textContent = 'Your friend declined the invitation.';
+            statusText.classList.remove('invite-box__status--joined');
+        }
+    }
+
+    if (message.action === 'match-started' && message.ok) {
+        window.location.href = `${window.location.origin}/matatu/index.html?id=${message.gameId}`;
+    }
 });
-
-// const bots = [
-//     {name: 'Dyn Rookie', id: 'dynRookie', type: 'computer', avatar: 'HOME/images/IMG-20251217-WA0001.jpg'},
-//     {name: 'Dyn Pro', id: 'dynPro', type: 'computer', avatar: 'HOME/images/IMG-20251217-WA0001.jpg'},
-//     {name: 'Dyn Master', id: 'dynMaster', type: 'computer', avatar: 'HOME/images/IMG-20251217-WA0001.jpg'},
-// ];
-
-// click.playBot();
-
-// const playHuman = document.getElementById('play-human');
-// playHuman.addEventListener('click', ()=> {
-//     sendMessage({
-//         path: '/api/invitations',
-//         type: 'invite',
-//         userId: guestId,
-//         opponentCount: 1
-//     });
-// });
-
-// sendMessage({hi: 'hello'});
-
-
-// window.addEventListener('offline', () => {
-//     console.warn('connection lost')
-// });
-
-window.addEventListener('online', () => {
-    console.warn('connection restored')
-});
-
-
-

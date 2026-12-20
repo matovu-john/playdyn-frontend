@@ -1,0 +1,157 @@
+body {
+  font-family: sans-serif;
+  min-height: 100vh;
+  background-color: var(--bg-main);
+  color: var(--text-primary);
+  margin: 0;
+}
+
+.invite-page {
+  min-height: 100vh;
+  max-width: 500px;
+  margin: 0 auto;
+  padding: var(--space-md);
+  display: flex;
+  flex-direction: column;
+}
+
+.invite-page__header {
+  height: 40px;
+  display: flex;
+  align-items: center;
+}
+
+.invite-page__logo {
+  font-size: var(--font-xl);
+  font-weight: 700;
+  letter-spacing: 1px;
+  color: var(--text-muted);
+  text-decoration: none;
+}
+
+.invite-page__main {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.invite-card {
+  width: 100%;
+  background-color: var(--bg-surface);
+  border-radius: var(--radius-lg);
+  padding: var(--space-xl);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+}
+
+.invite-card__state {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-lg);
+  text-align: center;
+}
+
+.invite-card__state--hidden {
+  display: none;
+}
+
+.invite-card__eyebrow {
+  font-size: var(--font-xs);
+  text-transform: uppercase;
+  letter-spacing: 1.5px;
+  color: var(--color-warning);
+  font-weight: 700;
+}
+
+.invite-card__game,
+.invite-card__title {
+  margin: 0;
+  font-size: var(--font-xl);
+  color: var(--text-primary);
+}
+
+.invite-card__meta {
+  background-color: var(--bg-main);
+  border-radius: var(--radius-md);
+  padding: var(--space-md);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+}
+
+.invite-card__meta-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: var(--font-sm);
+}
+
+.invite-card__meta-label {
+  color: var(--text-secondary);
+}
+
+.invite-card__meta-value {
+  color: var(--text-primary);
+  font-weight: 600;
+}
+
+.invite-card__name-field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xs);
+  text-align: left;
+}
+
+.invite-card__label {
+  font-size: var(--font-xs);
+  color: var(--text-secondary);
+}
+
+.invite-card__input {
+  padding: var(--space-sm) var(--space-md);
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--bg-surface-elevated);
+  background-color: var(--bg-main);
+  color: var(--text-primary);
+  font-size: var(--font-md);
+}
+
+.invite-card__actions {
+  display: flex;
+  gap: var(--space-md);
+}
+
+.invite-card__btn {
+  flex: 1;
+  padding: var(--space-md);
+  border: none;
+  border-radius: var(--radius-sm);
+  font-size: var(--font-md);
+  font-weight: 600;
+  text-align: center;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.invite-card__btn--accept,
+.invite-card__btn--home {
+  background-color: var(--color-primary);
+  color: var(--text-primary);
+}
+
+.invite-card__btn--accept:hover,
+.invite-card__btn--home:hover {
+  background-color: var(--color-primary-hover);
+}
+
+.invite-card__btn--reject {
+  background-color: var(--bg-surface-elevated);
+  color: var(--text-primary);
+}
+
+.invite-card__status-text {
+  margin: 0;
+  font-size: var(--font-md);
+  color: var(--text-secondary);
+  line-height: 1.5;
+}

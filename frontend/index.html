@@ -4,132 +4,152 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Playdyn</title>
+  <link rel="stylesheet" href="shared/css/tokens.css">
   <link rel="stylesheet" href="HOME/css/reset.css">
   <link rel="stylesheet" href="HOME/css/layout.css">
   <link rel="stylesheet" href="HOME/css/components.css">
-  <link rel="stylesheet" href="HOME/css/variables.css">
+  <link rel="stylesheet" href="HOME/css/invitation-box.css">
+  <link rel="stylesheet" href="shared/css/card.css">
+
 </head>
 <body>
 
-  <!-- Page content goes here -->
-  <div class='app-wrapper'>
-  <header class='header'>
-    <h1 class='logo'>Playdyn</h1>
-    <span class='user-avatar'>
-      <span class='placeholder-emoji'><svg id="Layer_1" data-name="Layer 1" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 72 56"><defs><style>.cls-1{fill:blue;}</style></defs><title>user</title><path class="cls-1" d="M12.54,52.05H59.46a2.11,2.11,0,0,0,1.6-.7A1.73,1.73,0,0,0,61.49,50,25.8,25.8,0,0,0,47.9,30.45a16.8,16.8,0,0,1-23.8,0A25.8,25.8,0,0,0,10.51,50a1.75,1.75,0,0,0,.43,1.38A2.11,2.11,0,0,0,12.54,52.05Z"/><path class="cls-1" d="M25.43,28.6c.27.29.56.56.85.82a14.52,14.52,0,0,0,19.43,0,11.1,11.1,0,0,0,.86-.82c.27-.29.54-.58.79-.89a14.6,14.6,0,1,0-22.72,0C24.89,28,25.16,28.31,25.43,28.6Z"/></svg></span>
-    </span>
-  </header>
-  
-  <main class='main'>
-    <div class='hero-section'>
-      <a class='matatu-link' href='/matatu/index.html'>
-      <div class='hero-deck'>
-        <div class='card fan-card-1 black'>
-          <div class='card-top-left'>
-            <span class='rank'>2</span>
-            <span class='suit'>♣</span>
-          </div>
-          <div class='card-center'>
-            <span class='suit big'>♣</span>
-          </div>
-          <div class='card-bottom-right'>
-            <span class='rank'>2</span>
-            <span class='suit'>♣</span>
-          </div>
-        </div>
-        <div class='card fan-card-2 red'>
-          <div class='card-top-left'>
-            <span class='rank'>J</span>
-            <span class='suit'>♦</span>
-          </div>
-          <div class='card-center'>
-            <span class='suit big'>♦</span>
-          </div>
-          <div class='card-bottom-right'>
-            <span class='rank'>J</span>
-            <span class='suit'>♦</span>
-          </div>
-        </div>
-        <div class='card fan-card-3 black'>
-          <div class='card-top-left'>
-            <span class='rank'>A</span>
-            <span class='suit'>♠</span>
-          </div>
-          <div class='card-center'>
-            <span class='suit big'>♠</span>
-          </div>
-          <div class='card-bottom-right'>
-            <span class='rank'>A</span>
-            <span class='suit'>♠</span>
-          </div>
-        </div>
-        <div class='card fan-card-4 red'>
-          <div class='card-top-left'>
-            <span class='rank'>8</span>
-            <span class='suit'>♥</span>
-          </div>
-          <div class='card-center'>
-            <span class='suit big'>♥</span>
-          </div>
-          <div class='card-bottom-right'>
-            <span class='rank'>8</span>
-            <span class='suit'>♥</span>
-          </div>
-        </div>
-        <div class='card fan-card-5 black'>
-          <div class='card-top-left'>
-            <span class='rank'>7</span>
-            <span class='suit'>♠</span>
-          </div>
-          <div class='card-center'>
-            <span class='suit big'>♠</span>
-          </div>
-          <div class='card-bottom-right'>
-            <span class='rank'>7</span>
-            <span class='suit'>♠</span>
-          </div>
-        </div>
-        
-      </div>
-      </a>
-
-      <h1 class='game-name'>Matatu</h1>
-      <p class='game-description'>Play the Ugandan classic card game (Amatatu) right here in your browser with no download needed.</p>
-      <fieldset class='play-options-wrapper'>
-        <legend>Play with</legend>
-        <div class='choose-opponent-btns'>
-          <button class='choose-opponent-btn' id='play-bot'>Computer</button>
-          <button class='choose-opponent-btn' id='play-human'>Human</button>
-      </div>
-    </fieldset>
+  <div class="app-wrapper">
+    <header class="header">
+      <h1 class="logo">Playdyn</h1>
+      <span class="user-avatar">
+        <span class="placeholder-emoji">
+          <svg id="Layer_1" data-name="Layer 1" xmlns="http://w3.org" viewBox="0 0 72 56">
+            <defs><style>.cls-1{fill:white;}</style></defs>
+            <title>user</title>
+            <path class="cls-1" d="M12.54,52.05H59.46a2.11,2.11,0,0,0,1.6-.7A1.73,1.73,0,0,0,61.49,50,25.8,25.8,0,0,0,47.9,30.45a16.8,16.8,0,0,1-23.8,0A25.8,25.8,0,0,0,10.51,50a1.75,1.75,0,0,0,.43,1.38A2.11,2.11,0,0,0,12.54,52.05Z"/>
+            <path class="cls-1" d="M25.43,28.6c.27.29.56.56.85.82a14.52,14.52,0,0,0,19.43,0,11.1,11.1,0,0,0,.86-.82c.27-.29.54-.58.79-.89a14.6,14.6,0,1,0-22.72,0C24.89,28,25.16,28.31,25.43,28.6Z"/>
+          </svg>
+        </span>
+      </span>
+    </header>
     
-   <section class='bots-menu'>
-      <!-- <div class="bot-card">
-        <img src="HOME/images/IMG-20251217-WA0001.jpg" class="player-avatar" alt="player avatar">
-        <span class="player-name">Dyn Rookie</span>
-        <p class="player-description">Beginner</p>
-       <button class="play-btn">Play</button>
-      </div>
-       <div class="bot-card">
-        <img src="HOME/images/IMG-20251217-WA0001.jpg" class="player-avatar" alt="player avatar">
-        <span class="player-name">Dyn Rookie</span>
-        <p class="player-description">Beginner</p>
-       <button class="play-btn">Play</button>
-      </div>
-     <div class="bot-card">
-        <img src="HOME/images/IMG-20251217-WA0001.jpg" class="player-avatar" alt="player avatar">
-        <span class="player-name">Dyn Rookie</span>
-        <p class="player-description">Beginner</p>
-       <button class="play-btn">Play</button>
-      </div> -->
-   </section>
-    
-  </main>
+    <main class="main">
+      <div class="hero-section">
+        <a class="matatu-link" href="/matatu/index.html">
+          <div class="hero-deck">
+            <div class="card card--black fan-card-1">
+              <div class="card__corner card__corner--top-left">
+                <span class="card__rank">2</span>
+                <span class="card__suit">♣</span>
+              </div>
+              <div class="card__center">
+                <span class="card__suit card__suit--large">♣</span>
+              </div>
+              <div class="card__corner card__corner--bottom-right">
+                <span class="card__rank">2</span>
+                <span class="card__suit">♣</span>
+              </div>
+            </div>
 
-  <footer class='footer'>
-    <h3>About us</h3>
-    <p>Playdyn is still under development.<br> The buttons up there currently don't work except the "matatu link"</p>
-  </footer>
+            <div class="card card--red fan-card-2">
+              <div class="card__corner card__corner--top-left">
+                <span class="card__rank">J</span>
+                <span class="card__suit">♦</span>
+              </div>
+              <div class="card__center">
+                <span class="card__suit card__suit--large">♦</span>
+              </div>
+              <div class="card__corner card__corner--bottom-right">
+                <span class="card__rank">J</span>
+                <span class="card__suit">♦</span>
+              </div>
+            </div>
+
+            <div class="card card--black fan-card-3">
+              <div class="card__corner card__corner--top-left">
+                <span class="card__rank">A</span>
+                <span class="card__suit">♠</span>
+              </div>
+              <div class="card__center">
+                <span class="card__suit card__suit--large">♠</span>
+              </div>
+              <div class="card__corner card__corner--bottom-right">
+                <span class="card__rank">A</span>
+                <span class="card__suit">♠</span>
+              </div>
+            </div>
+
+            <div class="card card--red fan-card-4">
+              <div class="card__corner card__corner--top-left">
+                <span class="card__rank">8</span>
+                <span class="card__suit">♥</span>
+              </div>
+              <div class="card__center">
+                <span class="card__suit card__suit--large">♥</span>
+              </div>
+              <div class="card__corner card__corner--bottom-right">
+                <span class="card__rank">8</span>
+                <span class="card__suit">♥</span>
+              </div>
+            </div>
+
+            <div class="card card--black fan-card-5">
+              <div class="card__corner card__corner--top-left">
+                <span class="card__rank">7</span>
+                <span class="card__suit">♠</span>
+              </div>
+              <div class="card__center">
+                <span class="card__suit card__suit--large">♠</span>
+              </div>
+              <div class="card__corner card__corner--bottom-right">
+                <span class="card__rank">7</span>
+                <span class="card__suit">♠</span>
+              </div>
+            </div>
+          </div>
+        </a>
+
+        <h1 class="game-name">Matatu</h1>
+        <p class="game-description">Play the Ugandan classic card game (Amatatu) right here in your browser with no download needed.</p>
+
+        <fieldset class="play-options-wrapper">
+          <legend>Play with</legend>
+          <div class="choose-opponent-btns">
+            <button class="choose-opponent-btn choose-opponent-btn--active" id="play-bot" type="button">Computer</button>
+            <button class="choose-opponent-btn" id="play-human" type="button">Human</button>
+          </div>
+        </fieldset>
+      </div>
+      
+            <section class="invite-box">
+        <div class="invite-box__header">
+          <h2 class="invite-box__title">Play with a Friend</h2>
+          <p class="invite-box__desc">Create a private link and share it with a friend to play Matatu together.</p>
+        </div>
+
+        <!-- Step 1: Initial Create Button -->
+        <div class="invite-box__step invite-box__step--create">
+          <button class="invite-box__btn invite-box__btn--primary" id="create-invite-btn" type="button">
+            Create Invitation Link
+          </button>
+        </div>
+
+        <!-- Step 2: Waiting Room (Link + Copy + Status + Start Button) -->
+        <div class="invite-box__step invite-box__step--waiting invite-box__step--hidden">
+          <div class="invite-box__link-row">
+            <input class="invite-box__input" id="invite-link-input" type="text" readonly>
+            <button class="invite-box__btn invite-box__btn--secondary" id="copy-invite-btn" type="button">
+              Copy
+            </button>
+          </div>
+
+          <p class="invite-box__status" id="invite-status-text">Waiting for a friend to join...</p>
+
+          <button class="invite-box__btn invite-box__btn--start invite-box__btn--hidden" id="start-match-btn" type="button">
+            Start Match
+          </button>
+        </div>
+      </section>
+
+      <section class="bots-menu"></section>
+
+    </main>
   </div>
 
   <script type="module" src="HOME/js/main.js"></script>

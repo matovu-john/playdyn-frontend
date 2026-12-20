@@ -3,14 +3,75 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Document</title>
+  <title>Playdyn — Game Invitation</title>
+  <link rel="stylesheet" href="../shared/css/tokens.css">
   <link rel="stylesheet" href="css/reset.css">
-  <link rel="stylesheet" href="css/variables.css">
+  <link rel="stylesheet" href="css/invite.css">
 </head>
 <body>
 
-  <!-- Page content goes here -->
-  <h1>Hello World</h1>
+  <div class="invite-page">
+    <header class="invite-page__header">
+      <a class="invite-page__logo" href="index.html">Playdyn</a>
+    </header>
+
+    <main class="invite-page__main">
+      <section class="invite-card">
+        <!-- State 1: Loading -->
+        <div class="invite-card__state invite-card__state--loading" id="invite-loading">
+          <p class="invite-card__status-text">Checking invitation...</p>
+        </div>
+
+        <!-- State 2: Open Invitation Details -->
+        <div class="invite-card__state invite-card__state--details invite-card__state--hidden" id="invite-details">
+          <span class="invite-card__eyebrow">You're Invited</span>
+          <h1 class="invite-card__game" id="invite-game-name">Matatu</h1>
+
+          <div class="invite-card__meta">
+            <div class="invite-card__meta-row">
+              <span class="invite-card__meta-label">Invited by</span>
+              <span class="invite-card__meta-value" id="invite-host-name">Guest</span>
+            </div>
+            <div class="invite-card__meta-row">
+              <span class="invite-card__meta-label">Created</span>
+              <span class="invite-card__meta-value" id="invite-created-at">--</span>
+            </div>
+          </div>
+
+          <div class="invite-card__name-field">
+            <label class="invite-card__label" for="guest-name-input">Your display name</label>
+            <input class="invite-card__input" id="guest-name-input" type="text" maxlength="20" placeholder="Guest">
+          </div>
+
+          <div class="invite-card__actions">
+            <button class="invite-card__btn invite-card__btn--accept" id="accept-invite-btn" type="button">
+              Accept &amp; Join
+            </button>
+            <button class="invite-card__btn invite-card__btn--reject" id="reject-invite-btn" type="button">
+              Reject
+            </button>
+          </div>
+        </div>
+
+        <!-- State 3: Waiting for Host to Start -->
+        <div class="invite-card__state invite-card__state--waiting invite-card__state--hidden" id="invite-waiting">
+          <h2 class="invite-card__title">You're in!</h2>
+          <p class="invite-card__status-text" id="invite-waiting-text">
+            Waiting for the host to start the match...
+          </p>
+        </div>
+
+        <!-- State 4: Closed / Taken / Invalid -->
+        <div class="invite-card__state invite-card__state--closed invite-card__state--hidden" id="invite-closed">
+          <h2 class="invite-card__title" id="invite-closed-title">Slot Taken</h2>
+          <p class="invite-card__status-text" id="invite-closed-reason">
+            This invitation has already been accepted by another player.
+          </p>
+          <a class="invite-card__btn invite-card__btn--home" href="index.html">Back to Home</a>
+        </div>
+      </section>
+    </main>
+  </div>
 
   <script type="module" src="js/main.js"></script>
 </body>

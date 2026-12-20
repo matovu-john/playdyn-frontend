@@ -3,17 +3,18 @@ export const build = {
         const overlay = document.createElement('div');
         overlay.classList.add('overlay');
         overlay.innerHTML = `
-            <span class='close-modal-btn'>&times;</span>
+            <span class="overlay__close-btn">&times;</span>
         `;
         return overlay;
     },
 
-    botMenu: function(bots) {
+    botMenu(bots) {
         const botsMenu = document.querySelector('.bots-menu');
-        botsMenu.classList.add('bots-menu');
-       
+        if (!botsMenu) return null;
+
+        botsMenu.innerHTML = '';
         bots.forEach((bot) => {
-           botsMenu.appendChild(this.botCard(bot)); 
+            botsMenu.appendChild(this.botCard(bot));
         });
 
         return botsMenu;
@@ -21,13 +22,13 @@ export const build = {
 
     botCard(bot) {
         const botCard = document.createElement('div');
-        botCard.className = 'bot-card';
+        botCard.classList.add('bot-card');
         botCard.innerHTML = `
-            <img src=${bot.imageUrl} class='player-avatar' alt='player avatar'>
-            <span class='player-name'>${bot.name}</span>
-             <p class='player-description'>${bot.level}</p>
-           <button class='play-btn'>Play</button>
+            <img src="${bot.imageUrl}" class="bot-card__avatar" alt="${bot.name} avatar">
+            <span class="bot-card__name">${bot.name}</span>
+            <p class="bot-card__level">${bot.level}</p>
+            <button class="bot-card__btn" type="button" data-bot-id="${bot.id}">Play</button>
         `;
         return botCard;
     }
-}
+};

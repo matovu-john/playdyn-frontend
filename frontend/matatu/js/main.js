@@ -1,63 +1,92 @@
 import { getGameSesstion } from "./modules/network.js";
 import { network } from "../../shared/network/network.js";
-import { build} from "./modules/builders/ui/build.js";
+import { build } from "./modules/builders/ui/build.js";
 import { renderCutterCard, renderDrawableCards } from "./modules/handlers/draw-pile-section-handler.js";
 import { applyOverlap } from "./modules/handlers/overlapHandler.js";
 import { clicks } from "./modules/handlers/click-handler.js";
 import { guestId } from "../../shared/guest-manager.js";
-import {onMessageHandler} from "./modules/handlers/on-message-handler.js";
-import {updateGamePanel} from "./modules/handlers/on-message-handler.js";
-import {helpers} from "./modules/helpers.js";
+import { onMessageHandler } from "./modules/handlers/on-message-handler.js";
+import { updateGamePanel } from "./modules/handlers/game-panel-handler.js";
+import { helpers } from "./modules/helpers.js";
 
-
-let url = new URL(window.location.href);
+const url = new URL(window.location.href);
 export let gameId = url.searchParams.get('id');
+const selectedBotId = url.searchParams.get('bot');
 
-if (!gameId) {
-    gameId = await network.reqGameCreation();
+// Register WebSocket message listener once on startup
+onMessageHandler();
+
+if (gameId) {
+    const existingGame = await getGameSesstion(gameId);
+    if (existingGame) {
+        renderGame(existingGame);
+    } else {
+        startNewGame();
+    }
+} else {
+    startNewGame();
 }
 
-const game = await getGameSesstion(gameId);
-console.log(game);
-if (!game) {
-    gameId = await network.reqGameCreation();
-    
-    url = new URL(window.location.href);
-    url.searchParams.set('id' ,gameId.gameId);
-    window.location.href = url;
-    
-} else {
-    prepareGame();
-    const loader = document.querySelector('.loader-wrapper');
-    const loadindText = document.querySelector('.loading-text');
-    loadindText.textContent = 'Loaded';
-    loadindText.style.color = 'green';
+function startNewGame() {
+    const opponents = selectedBotId
+        ? [{ id: selectedBotId, type: 'computer' }]
+        : null; // Falls back to a random bot in network.reqGameCreation()
 
-    loader.style.opacity = '0';
+    network.reqGameCreation(opponents);
+}
 
-    setTimeout(function() {
-        loader.style.display = 'none';
-    }, 2100);
+
+export function renderGame(game) {
+    // 1. Keep exported gameId in sync & update browser URL silently (no refresh)
+    gameId = game.id;
+    const currentUrl = new URL(window.location.href);
+    if (currentUrl.searchParams.get('id') !== game.id) {
+        currentUrl.searchParams.set('id', game.id);
+        window.history.replaceState(null, '', currentUrl);
+    }
+
+    // 2. Clean up any previous board, action bar, suit menu, or game-over overlay (for replays)
+    const gameContainer = document.querySelector('.game-container');
+    gameContainer.innerHTML = '';
+    document.querySelector('.action-bar')?.remove();
+    document.querySelector('.overlay')?.remove();
+    document.querySelector('.suit-menu')?.remove();
+
+    // 3. Build table, hands, discard pile, game panel, and action bar
+    prepareGame(game);
 
     const discardPileArea = document.querySelector('.discard-pile-area');
     const discardPile = build.discardPile();
     discardPileArea.appendChild(discardPile);
+
     game.discardPile.forEach((c) => {
         const card = build.cardFront(c);
         const angle = `${Math.floor(Math.random() * 101) - 50}`;
-        
         card.style.transform = `rotate(${angle}deg)`;
-        discardPile.appendChild(card)
+        discardPile.appendChild(card);
     });
-    
+
+    // 4. Bind interactions for this fresh board
     clicks.play();
     clicks.draw();
     clicks.pass();
 
-    onMessageHandler(game);
+    // 5. Hide the initial loader if it is still visible
+    const loader = document.querySelector('.loader-wrapper');
+    if (loader && loader.style.display !== 'none') {
+        const loadingText = document.querySelector('.loading-text');
+        if (loadingText) {
+            loadingText.textContent = 'Loaded';
+            loadingText.style.color = 'green';
+        }
+        loader.style.opacity = '0';
+        setTimeout(() => {
+            loader.style.display = 'none';
+        }, 2100);
+    }
 }
 
-function prepareGame() {
+function prepareGame(game) {
     const playerCount = game.players.length;
     const gameContainer = document.querySelector('.game-container');
 
@@ -66,71 +95,60 @@ function prepareGame() {
         gameContainer.appendChild(container);
 
         const hands = document.querySelectorAll('.hand');
-        const myHandId = game.players.find(player => player.id === guestId).id;
-        
+        const me = game.players.find(player => player.id === guestId) || game.players[0];
+        const opponent = game.players.find(player => player.id !== me.id) || game.players[1];
+
         for (let i = 0; i < hands.length; i++) {
             if (hands[i].classList.contains('human-hand')) {
-                hands[i].id = myHandId;
+                hands[i].id = me.id;
             } else {
-                hands[i].id = game.players[1].id;
+                hands[i].id = opponent.id;
             }
         }
 
         hands.forEach((hand) => {
-            const player = game.players.find(player => player.id === hand.id);            
-            const observer = new MutationObserver((mutations) => {
+            const player = game.players.find(p => p.id === hand.id);
+            const observer = new MutationObserver(() => {
                 applyOverlap(hand.id);
             });
-            
-            observer.observe(hand, {
-                childList: true
-            });
+            observer.observe(hand, { childList: true });
 
-            let card;
-            
-            player.hand.forEach( (cardData) => {
-                if (player.id !== myHandId) {
-                    card = build.cardBack(cardData.id)
-                }
-                else{
-                    card = build.cardFront(cardData);
-                }
-               // console.log('card is', card) 
-               // card = build.cardFront(cardData);
+            player.hand.forEach((cardData) => {
+                const card = player.id !== me.id
+                    ? build.cardBack(cardData.id)
+                    : build.cardFront(cardData);
                 hand.appendChild(card);
-            }
-            );
+            });
         });
 
-        const observer = new MutationObserver((mutations) => {
+        const myHand = document.getElementById(me.id);
+        const cardObserver = new MutationObserver((mutations) => {
             mutations.forEach((mutation) => {
                 mutation.addedNodes.forEach((card) => {
                     clicks.play(card);
                 });
             });
         });
-
-        const myHand = document.getElementById(myHandId);
-        observer.observe(myHand, {childList: true});
+        cardObserver.observe(myHand, { childList: true });
 
         renderCutterCard(game.cutter);
         renderDrawableCards(game.drawPile);
-       // console.log('discardPile is', game.discardPile)
 
         const controllerSection = document.querySelector('.controller-section');
         const controller = build.gamePanel(game.players);
         controllerSection.appendChild(controller);
-        updateGamePanel(game.currentPlayerId, game.players);
+
         const actionBar = build.actionBar();
         const appWrapper = document.querySelector('.app-wrapper');
         appWrapper.appendChild(actionBar);
         helpers.positionActionBar();
+
+        updateGamePanel(game.currentPlayerId, game.players, game.hasDrawnThisTurn);
     }
 }
-
 
 window.addEventListener('resize', () => {
     const hands = document.querySelectorAll('.hand');
     hands.forEach(hand => applyOverlap(hand.id));
+    helpers.positionActionBar();
 });
-

@@ -7,12 +7,31 @@ import { guestId } from "../../../../shared/guest-manager.js";
 import { clicks } from "./click-handler.js";
 import { scanner } from "./scanner.js";
 import { actionBar } from "./action-bar-handler.js";
+import { updateGamePanel } from "./game-panel-handler.js";
+import { renderGame } from "../../main.js";
+import {helpers} from "../helpers.js";
+
 
 const animQueue = createAnimationQueue();
+let currentGame = null;
 
-export function onMessageHandler(game) {
+export function onMessageHandler() {
    onMessage((message) => {
+      // Ignore messages meant for other games or platform features
+      if (message.gameType && message.gameType !== 'matatu') return;
+
       console.log(message);
+
+      // 0. Game created or replayed over WebSocket: render board without refreshing
+      if (message.action === 'game-created' || message.action === 'replay') {
+         if (message.ok === false) {
+            console.error('Failed to start/replay game:', message.reason);
+            return;
+         }
+         currentGame = message.game;
+         renderGame(message.game);
+         return;
+      }
 
       // 1. Rejected move from server: stop laser, show red X, and show error in actionBar
       if (message.ok === false) {
@@ -30,7 +49,7 @@ export function onMessageHandler(game) {
       if (message.action === 'play-card') {
          animQueue.add(() => {
             document.querySelector('.suit-menu')?.remove();
-            // actionBar.hideButtons();
+            actionBar.hideButtons();
 
             if (message.playerId !== guestId) {
                const cardBack = document.getElementById(message.card.id);
@@ -44,7 +63,6 @@ export function onMessageHandler(game) {
          });
       }
 
-      // 4. Draw card animation
       // 4. Draw card animation
       else if (message.action === 'draw-card') {
          const hand = document.getElementById(message.playerId);
@@ -66,7 +84,6 @@ export function onMessageHandler(game) {
          }
       }
 
-
       // 5. Suit approved: remove other suits and slide chosen suit badge to top card
       else if (message.action === 'approve-suit') {
          animQueue.add(() => {
@@ -81,22 +98,17 @@ export function onMessageHandler(game) {
          });
       }
 
-      // 6. Replay game
-      else if (message.action === 'replay') {
-         location.reload();
-      }
-
       // 7. Ace played: open suit menu after card lands & update actionBar text
       if (message.action2 === 'change-suit') {
          animQueue.add(() => {
-            renderSuitMenu(message.playerId);
+            helpers.renderSuitMenu(message.playerId);
             clicks.suit();
             actionBar.hideButtons();
 
-            const opponent = game.players.find(p => p.id !== guestId);
+            const opponent = currentGame?.players.find(p => p.id !== guestId);
             const suitPrompt = message.playerId === guestId
                ? ''
-               : `${opponent?.name || 'Opponent'} is choosing a suit...`;
+               : '';
             actionBar.setText(suitPrompt);
          });
       }
@@ -104,18 +116,18 @@ export function onMessageHandler(game) {
       // 8. Update turn indicator, active player glow, and live card counts
       else if (message.nextPlayerId && !message.gameOver) {
          animQueue.add(() => {
-            updateGamePanel(message.nextPlayerId, game.players);
+            updateGamePanel(message.nextPlayerId, currentGame?.players || [], message.canPass);
          });
       }
 
       // 9. Game over: clear actionBar, flip opponent cards, pause 1s, then show modal
       if (message.gameOver) {
          animQueue.add(() => {
-            updateGamePanel(null, game.players);
+            const playersList = message.players || currentGame?.players || [];
+            updateGamePanel(null, playersList);
             actionBar.hideButtons();
             actionBar.setText('');
 
-            const playersList = message.players || game.players;
             for (let player of playersList) {
                if (player.id === guestId) continue;
 
@@ -136,7 +148,7 @@ export function onMessageHandler(game) {
             const overlay = build.overlay();
             appWrapper.appendChild(overlay);
 
-            const playersList = message.players || game.players;
+            const playersList = message.players || currentGame?.players || [];
             const isUserWinner = message.winnerId === guestId;
             const winner = playersList.find(p => p.id === message.winnerId);
             const winnerName = winner?.name || 'Opponent';
@@ -144,7 +156,7 @@ export function onMessageHandler(game) {
             const result = {
                outcome: isUserWinner ? 'won' : 'lost',
                title: isUserWinner ? 'You won' : `${winnerName} won`,
-               message: formatWinReason(message.winReason, winnerName, isUserWinner)
+               message: helpers.formatWinReason(message.winReason, winnerName, isUserWinner)
             };
 
             const gameOverModal = build.gameOver(result);
@@ -155,49 +167,15 @@ export function onMessageHandler(game) {
    });
 }
 
-export function updateGamePanel(nextPlayerId, players) {
-   const selfPlayer = document.querySelector('.game-panel__player--self');
-   const opponentPlayer = document.querySelector('.game-panel__player--opponent');
-
-   const myHand = document.getElementById(guestId);
-   const opponent = players.find(p => p.id !== guestId);
-   const opponentHand = opponent ? document.getElementById(opponent.id) : null;
-
-   if (myHand && selfPlayer) {
-      const count = myHand.children.length;
-      selfPlayer.querySelector('.game-panel__card-count').textContent =
-         `${count} ${count === 1 ? 'card' : 'cards'}`;
-   }
-
-   if (opponentHand && opponentPlayer) {
-      const count = opponentHand.children.length;
-      opponentPlayer.querySelector('.game-panel__card-count').textContent =
-         `${count} ${count === 1 ? 'card' : 'cards'}`;
-   }
-
-   if (!nextPlayerId) return;
-
-   if (nextPlayerId === guestId) {
-      actionBar.showPick('Your turn');
-      selfPlayer?.classList.add('game-panel__player--active');
-      opponentPlayer?.classList.remove('game-panel__player--active');
-   } else {
-      const opponentName = opponent?.name || 'Opponent';
-      actionBar.setText(`${opponentName}'s turn`);
-      actionBar.hideButtons();
-      opponentPlayer?.classList.add('game-panel__player--active');
-      selfPlayer?.classList.remove('game-panel__player--active');
-   }
-}
-
-
 function formatWinReason(winReason, winnerName, isUserWinner) {
    const subject = isUserWinner ? 'You' : winnerName;
 
    const reasons = {
       'emptied': `${subject} emptied ${isUserWinner ? 'your' : 'their'} hand first`,
       'cutter': `${subject} cut the game with fewer points`,
-      'lowest-points': `${subject} had the lowest points`
+      'chopped': `${subject} cut the game with fewer points`,
+      'lowest-points': `${subject} had the lowest points`,
+      'draw': 'Both players tied on points'
    };
 
    return reasons[winReason] || `${subject} won the round`;
