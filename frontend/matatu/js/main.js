@@ -135,7 +135,7 @@ function prepareGame(game) {
         renderDrawableCards(game.drawPile);
 
         const controllerSection = document.querySelector('.controller-section');
-        const controller = build.gamePanel(game.players);
+        const controller = build.gamePanel(game.players, game.totalRounds);
         controllerSection.appendChild(controller);
 
         const actionBar = build.actionBar();
