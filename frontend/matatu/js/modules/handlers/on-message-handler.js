@@ -8,12 +8,22 @@ import { clicks } from "./click-handler.js";
 import { scanner } from "./scanner.js";
 import { actionBar } from "./action-bar-handler.js";
 import { updateGamePanel } from "./game-panel-handler.js";
+import { renderDrawableCards } from "./draw-pile-section-handler.js";
 import { renderGame } from "../../main.js";
-import {helpers} from "../helpers.js";
-
+import { helpers } from "../helpers.js";
 
 const animQueue = createAnimationQueue();
 let currentGame = null;
+
+function clearOldDiscardCards() {
+   const discardPile = document.querySelector('.discard-pile');
+   if (!discardPile) return;
+
+   // Keep only the last child (the current topCard) and remove recycled cards beneath it
+   while (discardPile.children.length > 1) {
+      discardPile.firstElementChild.remove();
+   }
+}
 
 export function onMessageHandler() {
    onMessage((message) => {
@@ -63,13 +73,20 @@ export function onMessageHandler() {
          });
       }
 
-      // 4. Draw card animation
+      // 4. Draw card animation + reshuffle handling
       else if (message.action === 'draw-card') {
          const hand = document.getElementById(message.playerId);
 
-         for (let card of message.cards) {
+         message.cards.forEach((card, index) => {
             animQueue.add(() => {
                actionBar.hideButtons();
+
+               // Mid-draw reshuffle (e.g., 1 card left on a Pick 2): rebuild deck before animating card 2
+               if (message.reshuffled && !document.getElementById(card.id)) {
+                  clearOldDiscardCards();
+                  const remainingToAnimate = message.cards.slice(index);
+                  renderDrawableCards([...message.drawPile, ...remainingToAnimate]);
+               }
 
                if (message.playerId === guestId) {
                   const cardBack = document.getElementById(card.id);
@@ -80,6 +97,14 @@ export function onMessageHandler() {
                }
 
                return moveCardToHand(card.id, hand.id);
+            });
+         });
+
+         // Sync final reshuffled draw pile and clean up discard pile once drawn cards land
+         if (message.reshuffled) {
+            animQueue.add(() => {
+               clearOldDiscardCards();
+               renderDrawableCards(message.drawPile);
             });
          }
       }
