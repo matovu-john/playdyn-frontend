@@ -120,7 +120,7 @@ export const build = {
        return scanner;
     },
 
-  gamePanel(players) {
+  gamePanel(players, totalRounds) {
     const me = players.find(player => player.id === guestId) || players[0];
     const opponent = players.find(player => player.id !== guestId) || players[1];
    
@@ -137,7 +137,12 @@ export const build = {
              <div class="game-panel__player-info">
                 <span class="game-panel__player-name">${opponent.name}</span>
                 <span class="game-panel__card-count">${opponent.hand.length} cards</span>
+                <span class="game-panel__win-count">${opponent.wins} ${opponent.wins === 1 ? 'win' : 'wins'}</span>
              </div>
+          </div>
+
+          <div class="game-panel__rounds">
+             <span class="game-panel__round-count">Rounds: ${totalRounds}</span>
           </div>
    
           <div class="game-panel__player game-panel__player--self game-panel__player--active">
@@ -147,6 +152,7 @@ export const build = {
              <div class="game-panel__player-info">
                 <span class="game-panel__player-name">${me.name}</span>
                 <span class="game-panel__card-count">${me.hand.length} cards</span>
+                <span class="game-panel__win-count">${me.wins} ${me.wins === 1 ? 'win' : 'wins'}</span>
              </div>
           </div>
        </div>
