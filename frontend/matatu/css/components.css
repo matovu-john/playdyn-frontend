@@ -1,3 +1,109 @@
+.game-over-modal {
+  background-color: var(--bg-surface);
+  color: var(--text-primary);
+  border: 2px solid var(--border-subtle, rgba(255, 255, 255, 0.12));
+  border-radius: 12px;
+  padding: 24px 20px;
+  width: min(90%, 360px);
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.55);
+}
+
+.game-over-modal--won {
+  border-color: var(--accent-win, #10b981);
+}
+
+.game-over-modal--lost {
+  border-color: var(--accent-loss, #ef4444);
+}
+
+.game-over-modal__header {
+  display: flex;
+  justify-content: center;
+}
+
+.game-over-modal__eyebrow {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  color: var(--text-secondary);
+  margin: 0;
+}
+
+.game-over-modal__body {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.game-over-modal__title {
+  font-size: 24px;
+  font-weight: 700;
+  margin: 0;
+}
+
+.game-over-modal--won .game-over-modal__title {
+  color: var(--accent-win, #10b981);
+}
+
+.game-over-modal--lost .game-over-modal__title {
+  color: var(--accent-loss, #ef4444);
+}
+
+.game-over-modal__message {
+  font-size: 14px;
+  color: var(--text-secondary);
+  margin: 0;
+}
+
+.game-over-modal__footer {
+  display: flex;
+  justify-content: center;
+  gap: 12px;
+  margin-top: 4px;
+}
+
+.game-over-modal__btn {
+  flex: 1;
+  padding: 10px 14px;
+  border-radius: 8px;
+  font-size: 14px;
+  font-weight: 600;
+  text-decoration: none;
+  border: none;
+  cursor: pointer;
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  transition: transform 0.12s ease, background-color 0.15s ease, filter 0.15s ease;
+  user-select: none;
+}
+
+.game-over-modal__btn:hover {
+  filter: brightness(0.92);
+}
+
+.game-over-modal__btn:active {
+  transform: scale(0.95);
+  filter: brightness(0.8);
+}
+
+.game-over-modal__btn--primary {
+  background-color: var(--btn-primary-bg, #10b981);
+  color: var(--btn-primary-text, #ffffff);
+}
+
+.game-over-modal__btn--secondary {
+  background-color: var(--btn-secondary-bg, rgba(255, 255, 255, 0.1));
+  color: var(--text-primary);
+  border: 1px solid var(--border-subtle, rgba(255, 255, 255, 0.18));
+}
+
+
 .card-back {
     min-width: 70px;
     height: 100px;
@@ -157,42 +263,5 @@
     justify-content: center;
 }
 
-.game-over-modal {
-   / border: 1px solid;
-    background-color: rgba(0,35,95,0.95);
-    backdrop-filter: blur(6px);
-    border-radius: 24px;
-    padding: 56px 24px;
-    margin-top: -24px;
-    display: flex;
-    flex-direction: column;
-    gap: 24px;
-    text-align: center;
-    header {
-       / color: gray;
-        font-size: 12px;
-        font-weight: 700;
-        margin-bottom: 8px;
-        letter-spacing: 2px;
-    }
-    .modal-body {
-        h2 {
-            font-size: 32px;
-            font-weight: 600;
-            margin-bottom: 8px;
-        }
-        .message {
-           font-size: 16px;font-weight: 400; 
-        }
-    }
-    footer {
-      / border: 1px solid;
-        display: flex;
-        gap: 16px;
-        .btn {
-            font-size: 16px;
-            font-weight: 700;
-            padding: 12px 22px;
-        }
-    }
-}
+
+  
