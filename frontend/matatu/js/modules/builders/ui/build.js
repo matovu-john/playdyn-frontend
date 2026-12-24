@@ -1,4 +1,4 @@
-import {guestId} from "../../../../../shared/guest-manager.js";
+import { guestId } from "../../../../../shared/guest-manager.js";
 
 
 export const build = {
