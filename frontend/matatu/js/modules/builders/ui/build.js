@@ -1,6 +1,5 @@
 import { guestId } from "../../../../../shared/guest-manager.js";
 
-
 export const build = {
    cardFront(cardData) {
         const card = document.createElement('div');
@@ -49,19 +48,23 @@ export const build = {
     },
 
     gameOver(result) {
+        const outcomeModifier = result.outcome === 'won'
+            ? 'game-over-modal--won'
+            : 'game-over-modal--lost';
+
         const gameOverModal = document.createElement('div');
-        gameOverModal.className = 'game-over-modal';
+        gameOverModal.className = `game-over-modal ${outcomeModifier}`;
         gameOverModal.innerHTML = `
-            <header>
-                <p class='eyebrow'>Game over</p>
+            <header class="game-over-modal__header">
+                <p class="game-over-modal__eyebrow">Game over</p>
             </header>
-            <div class='modal-body'>
-               <h2>${result.title}</h2>
-               <p class='message'>${result.message}</p>
+            <div class="game-over-modal__body">
+               <h2 class="game-over-modal__title">${result.title}</h2>
+               <p class="game-over-modal__message">${result.message}</p>
             </div>
-            <footer>
-                <a class='btn secondary-btn' href='../index.html'>Home</a>
-                <button class='btn primary-btn' id='replay-btn'>Play Again</button>
+            <footer class="game-over-modal__footer">
+                <a class="game-over-modal__btn game-over-modal__btn--secondary" href="../index.html">Back to Home</a>
+                <button class="game-over-modal__btn game-over-modal__btn--primary" id="replay-btn" type="button">Play Again</button>
             </footer>
         `;
         return gameOverModal;
@@ -163,7 +166,6 @@ export const build = {
    
     return panel;
    },
-
 
    actionBar() {
       const actionBar = document.createElement('div');
