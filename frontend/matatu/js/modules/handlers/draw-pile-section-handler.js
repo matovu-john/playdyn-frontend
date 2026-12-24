@@ -1,4 +1,4 @@
-import { build } from "../builders/ui/build.js";
+import {build} from "../builders/ui/build.js";
 
 let drawPileSection;
 
