@@ -1,3 +1,5 @@
+let resetTimer = null;
+
 export const scanner = {
    isScanning() {
       const el = document.querySelector('.card-scanner');
@@ -5,6 +7,8 @@ export const scanner = {
    },
 
    start(cardEl) {
+      clearTimeout(resetTimer);
+
       const el = document.querySelector('.card-scanner');
       const slot = document.querySelector('.card-scanner__card-slot');
       const reasonEl = document.querySelector('.game-panel__scanner-reason');
@@ -24,33 +28,51 @@ export const scanner = {
 
       el.classList.remove('card-scanner--valid', 'card-scanner--invalid');
       el.classList.add('card-scanner--scanning');
+
+      // Safety fallback in case no server response arrives
+      resetTimer = setTimeout(() => {
+         this.reset();
+      }, 5000);
    },
 
    approve() {
+      clearTimeout(resetTimer);
+
       const el = document.querySelector('.card-scanner');
       const reasonEl = document.querySelector('.game-panel__scanner-reason');
       if (!el || !el.classList.contains('card-scanner--scanning')) return;
 
       if (reasonEl) reasonEl.textContent = '';
 
-      // Stop laser and keep the card + green tick visible until the next card is clicked
       el.classList.remove('card-scanner--scanning', 'card-scanner--invalid');
       el.classList.add('card-scanner--valid');
+
+      resetTimer = setTimeout(() => {
+         this.reset();
+      }, 1500);
    },
 
    reject(reason = 'Invalid move') {
+      clearTimeout(resetTimer);
+
       const el = document.querySelector('.card-scanner');
       const reasonEl = document.querySelector('.game-panel__scanner-reason');
       if (!el) return;
 
       if (reasonEl) reasonEl.textContent = reason;
 
-      // Stop laser and keep the card + red X + reason visible until the next card is clicked
       el.classList.remove('card-scanner--scanning', 'card-scanner--valid');
       el.classList.add('card-scanner--invalid');
+
+      resetTimer = setTimeout(() => {
+         this.reset();
+      }, 2000);
    },
 
    reset() {
+      clearTimeout(resetTimer);
+      resetTimer = null;
+
       const el = document.querySelector('.card-scanner');
       const slot = document.querySelector('.card-scanner__card-slot');
       const reasonEl = document.querySelector('.game-panel__scanner-reason');
