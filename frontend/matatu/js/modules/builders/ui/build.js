@@ -48,9 +48,9 @@ export const build = {
     },
 
     gameOver(result) {
-        const outcomeModifier = result.outcome === 'won'
-            ? 'game-over-modal--won'
-            : 'game-over-modal--lost';
+        const outcomeModifier = result.outcome === 'draw'
+            ? 'game-over-modal--draw'
+            : (result.outcome === 'won' ? 'game-over-modal--won' : 'game-over-modal--lost');
 
         const gameOverModal = document.createElement('div');
         gameOverModal.className = `game-over-modal ${outcomeModifier}`;
@@ -153,7 +153,7 @@ export const build = {
                 <img class="game-panel__avatar-img" src="/HOME/images/dyn-rookie.jpeg" alt="Your avatar">
              </div>
              <div class="game-panel__player-info">
-                <span class="game-panel__player-name">${me.name}</span>
+                <span class="game-panel__player-name">You</span>
                 <span class="game-panel__card-count">${me.hand.length} cards</span>
                 <span class="game-panel__win-count">${me.wins} ${me.wins === 1 ? 'win' : 'wins'}</span>
              </div>
