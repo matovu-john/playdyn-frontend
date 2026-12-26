@@ -51,6 +51,32 @@ export const helpers = {
       suitMenu.style.left = `${handRect.left}px`;
    },
 
+renderSelectedSuitBadge(selectedSuit) {
+   document.querySelector('.suit-menu')?.remove();
+
+   const discardPile = document.querySelector('.discard-pile');
+   const topCard = discardPile?.lastElementChild || discardPile;
+   if (!topCard || !selectedSuit) return;
+
+   const suitMenu = build.suits();
+   suitMenu.classList.add('suit-menu--disabled');
+
+   suitMenu.querySelectorAll('.suit').forEach((suit) => {
+      if (suit.textContent !== selectedSuit) {
+         suit.remove();
+      }
+   });
+
+   document.body.appendChild(suitMenu);
+
+   const menuRect = suitMenu.getBoundingClientRect();
+   const cardRect = topCard.getBoundingClientRect();
+
+   suitMenu.style.left = `${cardRect.right - menuRect.width}px`;
+   suitMenu.style.top = `${cardRect.top}px`;
+},
+
+
    formatWinReason(winReason, winnerName, isUserWinner) {
       const subject = isUserWinner ? 'You' : winnerName;
 
