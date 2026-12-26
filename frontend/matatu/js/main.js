@@ -7,6 +7,7 @@ import { clicks } from "./modules/handlers/click-handler.js";
 import { guestId } from "../../shared/guest-manager.js";
 import { onMessageHandler } from "./modules/handlers/on-message-handler.js";
 import { updateGamePanel } from "./modules/handlers/game-panel-handler.js";
+import { actionBar } from "./modules/handlers/action-bar-handler.js";
 import { helpers } from "./modules/helpers.js";
 
 const url = new URL(window.location.href);
@@ -34,7 +35,6 @@ function startNewGame() {
 
     network.reqGameCreation(opponents);
 }
-
 
 export function renderGame(game) {
     // 1. Keep exported gameId in sync & update browser URL silently (no refresh)
@@ -71,7 +71,54 @@ export function renderGame(game) {
     clicks.draw();
     clicks.pass();
 
-    // 5. Hide the initial loader if it is still visible
+    // 5. Restore pending suit menu if the game was refreshed after an Ace was played
+    if (game.awaitingSuitChange) {
+        helpers.renderSuitMenu(game.currentPlayerId);
+        actionBar.hideButtons();
+        actionBar.setText('');
+
+        if (game.currentPlayerId === guestId) {
+            clicks.suit();
+        }
+    }
+
+    // 6. Restore game-over screen if a finished session was refreshed
+    if (game.status === 'finished' || game.gameOver) {
+        updateGamePanel(null, game.players, false, game.totalRounds);
+        actionBar.hideButtons();
+        actionBar.setText('');
+
+        game.players.forEach((player) => {
+            if (player.id === guestId) return;
+            player.hand.forEach((card) => {
+                const cardBack = document.getElementById(card.id);
+                if (cardBack) {
+                    cardBack.replaceWith(build.cardFront(card));
+                }
+            });
+        });
+
+        const appWrapper = document.querySelector('.app-wrapper');
+        const overlay = build.overlay();
+        appWrapper.appendChild(overlay);
+
+        const isDraw = game.winner === null;
+        const isUserWinner = game.winner === guestId;
+        const winner = game.players.find(p => p.id === game.winner);
+        const winnerName = winner?.name || 'Opponent';
+
+        const result = {
+            outcome: isDraw ? 'draw' : (isUserWinner ? 'won' : 'lost'),
+            title: isDraw ? 'Draw' : (isUserWinner ? 'You won' : `${winnerName} won`),
+            message: helpers.formatWinReason(game.winReason, winnerName, isUserWinner)
+        };
+
+        const gameOverModal = build.gameOver(result);
+        overlay.appendChild(gameOverModal);
+        clicks.replay();
+    }
+
+    // 7. Hide the initial loader if it is still visible
     const loader = document.querySelector('.loader-wrapper');
     if (loader && loader.style.display !== 'none') {
         const loadingText = document.querySelector('.loading-text');
@@ -138,12 +185,12 @@ function prepareGame(game) {
         const controller = build.gamePanel(game.players, game.totalRounds);
         controllerSection.appendChild(controller);
 
-        const actionBar = build.actionBar();
+        const actionBarEl = build.actionBar();
         const appWrapper = document.querySelector('.app-wrapper');
-        appWrapper.appendChild(actionBar);
+        appWrapper.appendChild(actionBarEl);
         helpers.positionActionBar();
 
-        updateGamePanel(game.currentPlayerId, game.players, game.hasDrawnThisTurn);
+        updateGamePanel(game.currentPlayerId, game.players, game.hasDrawnThisTurn, game.totalRounds);
     }
 }
 
