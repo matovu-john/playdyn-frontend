@@ -15,6 +15,10 @@ import { helpers } from "../helpers.js";
 const animQueue = createAnimationQueue();
 let currentGame = null;
 
+export function setCurrentGame(game) {
+   currentGame = game;
+}
+
 function clearOldDiscardCards() {
    const discardPile = document.querySelector('.discard-pile');
    if (!discardPile) return;
@@ -123,29 +127,24 @@ export function onMessageHandler() {
          });
       }
 
-      // 7. Ace played: open suit menu after card lands & update actionBar text
+      // 6. Ace played: open suit menu after card lands & lock clicks to the Ace player
       if (message.action2 === 'change-suit') {
          animQueue.add(() => {
             helpers.renderSuitMenu(message.playerId);
-            clicks.suit();
+            clicks.suit(message.playerId);
             actionBar.hideButtons();
-
-            const opponent = currentGame?.players.find(p => p.id !== guestId);
-            const suitPrompt = message.playerId === guestId
-               ? ''
-               : '';
-            actionBar.setText(suitPrompt);
+            actionBar.setText('');
          });
       }
 
-      // 8. Update turn indicator, active player glow, and live card counts
+      // 7. Update turn indicator, active player glow, and live card counts
       else if (message.nextPlayerId && !message.gameOver) {
          animQueue.add(() => {
             updateGamePanel(message.nextPlayerId, currentGame?.players || [], message.canPass);
          });
       }
 
-      // 9. Game over: update wins & rounds immediately, flip opponent cards, pause 1s, then show modal
+      // 8. Game over: update wins & rounds immediately, flip opponent cards, pause 1s, then show modal
       if (message.gameOver) {
          if (currentGame) {
             if (message.players) currentGame.players = message.players;
@@ -187,7 +186,7 @@ export function onMessageHandler() {
 
             const result = {
                outcome: isDraw ? 'draw' : (isUserWinner ? 'won' : 'lost'),
-               title: isDraw ? 'Draw' : (isUserWinner ? 'You won' : `${winnerName} won`),
+               title: isDraw ? 'Draw' : (isUserWinner ? 'You won' : 'You lost'),
                message: helpers.formatWinReason(reasonKey, winnerName, isUserWinner)
             };
 
@@ -197,39 +196,4 @@ export function onMessageHandler() {
          });
       }
    });
-}
-
-function formatWinReason(winReason, winnerName, isUserWinner) {
-   const subject = isUserWinner ? 'You' : winnerName;
-
-   const reasons = {
-      'emptied': `${subject} emptied ${isUserWinner ? 'your' : 'their'} hand first`,
-      'cutter': `${subject} cut the game with fewer points`,
-      'chopped': `${subject} cut the game with fewer points`,
-      'lowest-points': `${subject} had the lowest points`,
-      'draw': 'Both players tied on points'
-   };
-
-   return reasons[winReason] || `${subject} won the round`;
-}
-
-function renderSuitMenu(playerId) {
-   document.querySelector('.suit-menu')?.remove();
-
-   const hand = document.getElementById(playerId);
-   const suitMenu = build.suits();
-   document.body.appendChild(suitMenu);
-
-   const handRect = hand.getBoundingClientRect();
-   const menuRect = suitMenu.getBoundingClientRect();
-   const isTopHand = handRect.top < window.innerHeight / 2;
-   const gap = 4;
-
-   if (isTopHand) {
-      suitMenu.style.top = `${handRect.bottom + gap}px`;
-   } else {
-      suitMenu.style.top = `${handRect.top - menuRect.height - gap}px`;
-   }
-
-   suitMenu.style.left = `${handRect.left}px`;
 }
