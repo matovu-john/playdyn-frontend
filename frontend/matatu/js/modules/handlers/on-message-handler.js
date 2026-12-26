@@ -145,11 +145,16 @@ export function onMessageHandler() {
          });
       }
 
-      // 9. Game over: clear actionBar, flip opponent cards, pause 1s, then show modal
+      // 9. Game over: update wins & rounds immediately, flip opponent cards, pause 1s, then show modal
       if (message.gameOver) {
+         if (currentGame) {
+            if (message.players) currentGame.players = message.players;
+            if (typeof message.totalRounds === 'number') currentGame.totalRounds = message.totalRounds;
+         }
+
          animQueue.add(() => {
             const playersList = message.players || currentGame?.players || [];
-            updateGamePanel(null, playersList);
+            updateGamePanel(null, playersList, false, message.totalRounds);
             actionBar.hideButtons();
             actionBar.setText('');
 
@@ -174,14 +179,16 @@ export function onMessageHandler() {
             appWrapper.appendChild(overlay);
 
             const playersList = message.players || currentGame?.players || [];
+            const isDraw = message.winnerId === null;
             const isUserWinner = message.winnerId === guestId;
             const winner = playersList.find(p => p.id === message.winnerId);
             const winnerName = winner?.name || 'Opponent';
+            const reasonKey = message.winReason || message.reason;
 
             const result = {
-               outcome: isUserWinner ? 'won' : 'lost',
-               title: isUserWinner ? 'You won' : `${winnerName} won`,
-               message: helpers.formatWinReason(message.winReason, winnerName, isUserWinner)
+               outcome: isDraw ? 'draw' : (isUserWinner ? 'won' : 'lost'),
+               title: isDraw ? 'Draw' : (isUserWinner ? 'You won' : `${winnerName} won`),
+               message: helpers.formatWinReason(reasonKey, winnerName, isUserWinner)
             };
 
             const gameOverModal = build.gameOver(result);
