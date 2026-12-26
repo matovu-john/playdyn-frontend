@@ -5,7 +5,7 @@ import { renderCutterCard, renderDrawableCards } from "./modules/handlers/draw-p
 import { applyOverlap } from "./modules/handlers/overlapHandler.js";
 import { clicks } from "./modules/handlers/click-handler.js";
 import { guestId } from "../../shared/guest-manager.js";
-import { onMessageHandler } from "./modules/handlers/on-message-handler.js";
+import { onMessageHandler, setCurrentGame } from "./modules/handlers/on-message-handler.js";
 import { updateGamePanel } from "./modules/handlers/game-panel-handler.js";
 import { actionBar } from "./modules/handlers/action-bar-handler.js";
 import { helpers } from "./modules/helpers.js";
@@ -37,7 +37,8 @@ function startNewGame() {
 }
 
 export function renderGame(game) {
-    // 1. Keep exported gameId in sync & update browser URL silently (no refresh)
+    // 1. Keep exported gameId & on-message-handler currentGame in sync on every load/refresh
+    setCurrentGame(game);
     gameId = game.id;
     const currentUrl = new URL(window.location.href);
     if (currentUrl.searchParams.get('id') !== game.id) {
@@ -114,7 +115,7 @@ export function renderGame(game) {
 
         const result = {
             outcome: isDraw ? 'draw' : (isUserWinner ? 'won' : 'lost'),
-            title: isDraw ? 'Draw' : (isUserWinner ? 'You won' : `${winnerName} won`),
+            title: isDraw ? 'Draw' : (isUserWinner ? 'You won' : 'You lost'),
             message: helpers.formatWinReason(game.winReason, winnerName, isUserWinner)
         };
 
