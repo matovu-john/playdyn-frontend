@@ -1,12 +1,15 @@
 import { guestId } from "../../../../shared/guest-manager.js";
 import { actionBar } from "./action-bar-handler.js";
 
-export function updateGamePanel(nextPlayerId, players = [], canPass = false) {
+export function updateGamePanel(nextPlayerId, players = [], canPass = false, totalRounds = null) {
    const selfPlayer = document.querySelector('.game-panel__player--self');
    const opponentPlayer = document.querySelector('.game-panel__player--opponent');
+   const roundCountEl = document.querySelector('.game-panel__round-count');
+
+   const me = players.find(p => p.id === guestId);
+   const opponent = players.find(p => p.id !== guestId);
 
    const myHand = document.getElementById(guestId);
-   const opponent = players.find(p => p.id !== guestId);
    const opponentHand = opponent ? document.getElementById(opponent.id) : null;
 
    if (myHand && selfPlayer) {
@@ -21,7 +24,29 @@ export function updateGamePanel(nextPlayerId, players = [], canPass = false) {
          `${count} ${count === 1 ? 'card' : 'cards'}`;
    }
 
-   if (!nextPlayerId) return;
+   if (me && selfPlayer && typeof me.wins === 'number') {
+      const myWinEl = selfPlayer.querySelector('.game-panel__win-count');
+      if (myWinEl) {
+         myWinEl.textContent = `${me.wins} ${me.wins === 1 ? 'win' : 'wins'}`;
+      }
+   }
+
+   if (opponent && opponentPlayer && typeof opponent.wins === 'number') {
+      const oppWinEl = opponentPlayer.querySelector('.game-panel__win-count');
+      if (oppWinEl) {
+         oppWinEl.textContent = `${opponent.wins} ${opponent.wins === 1 ? 'win' : 'wins'}`;
+      }
+   }
+
+   if (roundCountEl && typeof totalRounds === 'number') {
+      roundCountEl.textContent = `Rounds: ${totalRounds}`;
+   }
+
+   if (!nextPlayerId) {
+      selfPlayer?.classList.remove('game-panel__player--active');
+      opponentPlayer?.classList.remove('game-panel__player--active');
+      return;
+   }
 
    if (nextPlayerId === guestId) {
       if (canPass) {
