@@ -78,8 +78,13 @@ export function renderGame(game) {
         actionBar.setText('');
 
         if (game.currentPlayerId === guestId) {
-            clicks.suit();
+            clicks.suit(game.currentPlayerId);
         }
+    }
+
+    // 5b. Restore chosen suit badge on the top card if a suit was already selected before refresh
+    if (!game.awaitingSuitChange && game.newSuit) {
+        helpers.renderSelectedSuitBadge(game.newSuit);
     }
 
     // 6. Restore game-over screen if a finished session was refreshed
@@ -198,4 +203,9 @@ window.addEventListener('resize', () => {
     const hands = document.querySelectorAll('.hand');
     hands.forEach(hand => applyOverlap(hand.id));
     helpers.positionActionBar();
+
+    const suitMenu = document.querySelector('.suit-menu');
+    if (suitMenu && suitMenu.querySelectorAll('.suit').length === 1) {
+        helpers.renderSelectedSuitBadge(suitMenu.textContent.trim());
+    }
 });
