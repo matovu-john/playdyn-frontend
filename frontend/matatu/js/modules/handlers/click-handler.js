@@ -75,16 +75,23 @@ export const clicks = {
         });
     },
 
-    suit() {
+    suit(playerId = guestId) {
+        if (playerId !== guestId) return;
+
         const suits = document.querySelectorAll('.suit-menu .suit');
+        let suitChosen = false;
+
         suits.forEach((suit) => {
             suit.addEventListener('click', () => {
+                if (suitChosen) return;
+                suitChosen = true;
+
                 const selectedSuit = suit.classList[1];
-                for (let suit of suits) {
-                    if (!suit.classList.contains(selectedSuit)) {
-                        suit.remove();
+                suits.forEach((otherSuit) => {
+                    if (!otherSuit.classList.contains(selectedSuit)) {
+                        otherSuit.remove();
                     }
-                }
+                });
 
                 sendMessage({
                     path: '/api/game-sessions',
