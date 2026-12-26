@@ -1,64 +1,67 @@
-import {build} from "./builders/ui/build.js";
+import { build } from "./builders/ui/build.js";
+import { guestId } from "../../../shared/guest-manager.js";
 
 export const helpers = {
-    positionActionBar() {
-    const wrapper = document.querySelector('.app-wrapper');
-    const actionBar = document.querySelector('.action-bar');
-    const hand = document.querySelector('.human-hand');
-    const pile = document.querySelector('.discard-pile-area');
-  
-    if (!wrapper || !actionBar || !hand || !pile) return;
-  
-    const wrapperRect = wrapper.getBoundingClientRect();
-    const handRect = hand.getBoundingClientRect();
-    const pileRect = pile.getBoundingClientRect();
-  
-    // Horizontal center of .human-hand relative to .app-wrapper
-    const centerX = (handRect.left - wrapperRect.left) + (handRect.width / 2);
-  
-    // Vertical midpoint between bottom of .discard-pile-area and top of .human-hand
-    const midpointY = ((pileRect.bottom + handRect.top) / 2) - wrapperRect.top;
-  
-    actionBar.style.left = `${centerX}px`;
-    actionBar.style.top = `${midpointY}px`;
-  },
+   positionActionBar() {
+      const wrapper = document.querySelector('.app-wrapper');
+      const actionBar = document.querySelector('.action-bar');
+      const hand = document.querySelector('.human-hand');
+      const pile = document.querySelector('.discard-pile-area');
 
-  renderSuitMenu(playerId) {
-     document.querySelector('.suit-menu')?.remove();
-  
-     const hand = document.getElementById(playerId);
-     const suitMenu = build.suits();
-     document.body.appendChild(suitMenu);
-  
-     const handRect = hand.getBoundingClientRect();
-     const menuRect = suitMenu.getBoundingClientRect();
-     const isTopHand = handRect.top < window.innerHeight / 2;
-     const gap = 4;
-  
-     if (isTopHand) {
-        suitMenu.style.top = `${handRect.bottom + gap}px`;
+      if (!wrapper || !actionBar || !hand || !pile) return;
+
+      const wrapperRect = wrapper.getBoundingClientRect();
+      const handRect = hand.getBoundingClientRect();
+      const pileRect = pile.getBoundingClientRect();
+
+      // Horizontal center of .human-hand relative to .app-wrapper
+      const centerX = (handRect.left - wrapperRect.left) + (handRect.width / 2);
+
+      // Vertical midpoint between bottom of .discard-pile-area and top of .human-hand
+      const midpointY = ((pileRect.bottom + handRect.top) / 2) - wrapperRect.top;
+
+      actionBar.style.left = `${centerX}px`;
+      actionBar.style.top = `${midpointY}px`;
+   },
+
+   renderSuitMenu(playerId) {
+      document.querySelector('.suit-menu')?.remove();
+
+      const hand = document.getElementById(playerId);
+      if (!hand) return;
+
+      const suitMenu = build.suits();
+      if (playerId !== guestId) {
+         suitMenu.classList.add('suit-menu--disabled');
+      }
+
+      document.body.appendChild(suitMenu);
+
+      const handRect = hand.getBoundingClientRect();
+      const menuRect = suitMenu.getBoundingClientRect();
+      const isTopHand = handRect.top < window.innerHeight / 2;
+      const gap = 4;
+
+      if (isTopHand) {
+         suitMenu.style.top = `${handRect.bottom + gap}px`;
       } else {
-        suitMenu.style.top = `${handRect.top - menuRect.height - gap}px`;
-     }
-  
-     suitMenu.style.left = `${handRect.left}px`;
-  },
+         suitMenu.style.top = `${handRect.top - menuRect.height - gap}px`;
+      }
+
+      suitMenu.style.left = `${handRect.left}px`;
+   },
 
    formatWinReason(winReason, winnerName, isUserWinner) {
-     const subject = isUserWinner ? 'You' : winnerName;
-  
-     const reasons = {
-        'emptied': `${subject} emptied ${isUserWinner ? 'your' : 'their'} hand first`,
-        'cutter': `${subject} cut the game with fewer points`,
-        'chopped': `${subject} cut the game with fewer points`,
-        'lowest-points': `${subject} had the lowest points`,
-        'draw': 'Both players tied on points'
-     };
-  
-     return reasons[winReason] || `${subject} won the round`;
-  }
+      const subject = isUserWinner ? 'You' : winnerName;
 
+      const reasons = {
+         'emptied': `${subject} emptied ${isUserWinner ? 'your' : 'their'} hand first`,
+         'cutter': `${subject} cut the game with fewer points`,
+         'chopped': `${subject} cut the game with fewer points`,
+         'lowest-points': `${subject} had the lowest points`,
+         'draw': 'Both players tied on points'
+      };
 
-// Re-calculate on load and whenever the screen resizes or rotates
-// window.addEventListener('resize', positionActionBar);
-}
+      return reasons[winReason] || `${subject} won the round`;
+   }
+};
