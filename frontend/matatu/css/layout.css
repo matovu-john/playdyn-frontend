@@ -31,18 +31,20 @@ body {
 }
 
 .two-player-container {
- /  background-color: rgb(40,0,0);
-   display: grid;
-   grid-template-areas:
-   "top top top"
-   "left center right"
-   "bottom bottom bottom";
-   grid-template-columns: 110px minmax(0, 1fr) 110px;
-   grid-template-rows: 140px 1fr 140px;
-   gap: 1px;
-   max-height: 300px;
-   max-width: 100%;
-   padding: 0 0px;
+ /* border: 1px solid; */
+ background-color: rgb(40,0,0);
+ display: grid;
+ grid-template-areas:
+ "top top top"
+ "left center right"
+ "bottom bottom bottom";
+ grid-template-columns: 110px minmax(0, 1fr) 110px;
+ grid-template-rows: 120px 1fr 120px;
+ gap: 1px;
+ /* max-height: 300px; */
+ max-width: 100%;
+ /* padding: 0 0px; */
+ 
 
    & > div {
       /* border: 1px solid red; */

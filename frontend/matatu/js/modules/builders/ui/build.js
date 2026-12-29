@@ -30,6 +30,21 @@ export const build = {
       const card = document.createElement('div');
       card.classList.add('card-back', 'matatu-card');
       card.id = cardId;
+
+      card.innerHTML = `
+        <svg class="card-back__art" viewBox="0 0 120 172" xmlns="http://w3.org" aria-hidden="true">
+          <defs>
+            <pattern id="matatuCrimsonPattern" width="10" height="10" patternUnits="userSpaceOnUse">
+              <path d="M5 0 L10 5 L5 10 L0 5 Z" fill="none" stroke="#fca5a5" stroke-opacity="0.4" stroke-width="0.9"/>
+            </pattern>
+          </defs>
+          <rect x="7" y="7" width="106" height="158" rx="6" fill="#b91c1c"/>
+          <rect x="11" y="11" width="98" height="150" rx="4" fill="url(#matatuCrimsonPattern)" stroke="#fecaca" stroke-width="1.2"/>
+          <circle cx="60" cy="86" r="20" fill="#991b1b" stroke="#ffffff" stroke-width="1.8"/>
+          <polygon points="60,72 72,86 60,100 48,86" fill="#ffffff"/>
+        </svg>
+      `;
+
       return card;
     },
 
@@ -180,4 +195,4 @@ export const build = {
       return actionBar;
    }
 
-}
+};

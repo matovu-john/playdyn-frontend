@@ -11,6 +11,7 @@ import { updateGamePanel } from "./game-panel-handler.js";
 import { renderDrawableCards } from "./draw-pile-section-handler.js";
 import { renderGame } from "../../main.js";
 import { helpers } from "../helpers.js";
+import { sounds } from "./sound.js";
 
 const animQueue = createAnimationQueue();
 let currentGame = null;
@@ -39,6 +40,7 @@ export function onMessageHandler() {
       // 0. Game created or replayed over WebSocket: render board without refreshing
       if (message.action === 'game-created' || message.action === 'replay') {
          if (message.ok === false) {
+            sounds.error();
             console.error('Failed to start/replay game:', message.reason);
             return;
          }
@@ -47,8 +49,9 @@ export function onMessageHandler() {
          return;
       }
 
-      // 1. Rejected move from server: stop laser, show red X, and show error in actionBar
+      // 1. Rejected move from server: play error sound, stop laser, show red X, and show error in actionBar
       if (message.ok === false) {
+         sounds.error();
          scanner.reject(message.reason);
          actionBar.showError(message.reason);
          return;
@@ -71,6 +74,17 @@ export function onMessageHandler() {
                   const cardFace = build.cardFront(message.card);
                   cardBack.replaceWith(cardFace);
                }
+            }
+
+            const rank = String(message.card?.rank);
+            const isCutWin = message.gameOver && rank === '7';
+
+            if (isCutWin) {
+               sounds.cut();
+            } else if (rank === '2') {
+               sounds.pick2();
+            } else {
+               sounds.playCard();
             }
 
             return moveCardToDiscardPile(message.card.id);
@@ -100,6 +114,7 @@ export function onMessageHandler() {
                   }
                }
 
+               sounds.drawCard();
                return moveCardToHand(card.id, hand.id);
             });
          });
@@ -123,6 +138,7 @@ export function onMessageHandler() {
                }
             }
 
+            sounds.moveSuit();
             return animations.moveSuitMenuToDiscardPile();
          });
       }
@@ -189,6 +205,8 @@ export function onMessageHandler() {
                title: isDraw ? 'Draw' : (isUserWinner ? 'You won' : 'You lost'),
                message: helpers.formatWinReason(reasonKey, winnerName, isUserWinner)
             };
+
+            sounds.gameOver(result.outcome);
 
             const gameOverModal = build.gameOver(result);
             overlay.appendChild(gameOverModal);
