@@ -1,6 +1,8 @@
 .card-scanner {
-  width: 100%;
+  width: 70px;
   height: 70px;
+  pointer-events: none;
+  z-index: 20;
   /* display: none; */
 }
 
@@ -149,14 +151,6 @@
   content: "✕";
 }
 
-.game-panel__scanner-reason {
-  margin-top: 6px;
-  font-size: 12px;
-  text-align: center;
-  color: #f87171;
-  min-height: 16px;
-}
-
 @keyframes laserSweep {
   0% {
     top: 4px;
@@ -174,3 +168,10 @@
     top: calc(100% - 16px);
   }
 }
+
+body:has(.suit-menu .suit:nth-child(2)) .card-scanner {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+

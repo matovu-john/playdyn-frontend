@@ -145,8 +145,6 @@ export const build = {
     const panel = document.createElement('div');
     panel.classList.add('game-panel', 'game-panel--two-player');
     panel.innerHTML = `
-       <div class="game-panel__scanner-area"></div>
-   
        <div class="game-panel__match-info">
           <div class="game-panel__player game-panel__player--opponent">
              <div class="game-panel__avatar">
@@ -175,9 +173,6 @@ export const build = {
           </div>
        </div>
     `;
-   
-    const scannerArea = panel.querySelector('.game-panel__scanner-area');
-    scannerArea.appendChild(this.cardScanner());
    
     return panel;
    },

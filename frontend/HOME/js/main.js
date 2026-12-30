@@ -1,7 +1,14 @@
+import { initHeader, setBadgeCount, setUserAvatar } from "../../shared/header.js";
+import { initAppShell } from "../../shared/app-shell.js";
+
 import { network } from "../../shared/network/network.js";
+initAppShell();
 import { build } from "./modules/builders/build.js";
 import { click, setCurrentInviteId } from "./modules/click.js";
 import { onMessage } from "../../shared/network/websocket.js";
+
+// Render header immediately before awaiting network calls
+initHeader();
 
 const bots = await network.getBotsData();
 build.botMenu(bots);

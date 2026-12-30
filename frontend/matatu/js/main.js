@@ -1,4 +1,4 @@
-//hi
+import { initAppShell } from "../../shared/app-shell.js";
 import { getGameSesstion } from "./modules/network.js";
 import { network } from "../../shared/network/network.js";
 import { build } from "./modules/builders/ui/build.js";
@@ -9,7 +9,11 @@ import { guestId } from "../../shared/guest-manager.js";
 import { onMessageHandler, setCurrentGame } from "./modules/handlers/on-message-handler.js";
 import { updateGamePanel } from "./modules/handlers/game-panel-handler.js";
 import { actionBar } from "./modules/handlers/action-bar-handler.js";
+import { initChatFooter } from "./modules/handlers/chat-footer-handler.js";
 import { helpers } from "./modules/helpers.js";
+
+// Initialize shared sticky header + global notification/message listeners
+initAppShell();
 
 const url = new URL(window.location.href);
 export let gameId = url.searchParams.get('id');
@@ -47,14 +51,16 @@ export function renderGame(game) {
         window.history.replaceState(null, '', currentUrl);
     }
 
-    // 2. Clean up any previous board, action bar, suit menu, or game-over overlay (for replays)
+    // 2. Clean up any previous board, action bar, scanner, suit menu, or game-over overlay (for replays)
     const gameContainer = document.querySelector('.game-container');
     gameContainer.innerHTML = '';
     document.querySelector('.action-bar')?.remove();
+    document.querySelector('.card-scanner')?.remove();
     document.querySelector('.overlay')?.remove();
     document.querySelector('.suit-menu')?.remove();
+    document.querySelector('.chat-footer')?.remove();
 
-    // 3. Build table, hands, discard pile, game panel, and action bar
+    // 3. Build table, hands, discard pile, game panel, action bar, scanner, and chat footer
     prepareGame(game);
 
     const discardPileArea = document.querySelector('.discard-pile-area');
@@ -67,6 +73,9 @@ export function renderGame(game) {
         card.style.transform = `rotate(${angle}deg)`;
         discardPile.appendChild(card);
     });
+
+    // Position scanner directly below the rendered discard pile
+    helpers.positionCardScanner();
 
     // 4. Bind interactions for this fresh board
     clicks.play();
@@ -193,9 +202,14 @@ function prepareGame(game) {
         controllerSection.appendChild(controller);
 
         const actionBarEl = build.actionBar();
+        const scannerEl = build.cardScanner();
         const appWrapper = document.querySelector('.app-wrapper');
         appWrapper.appendChild(actionBarEl);
+        appWrapper.appendChild(scannerEl);
         helpers.positionActionBar();
+
+        // Mount in-game chat footer targeting the current opponent
+        initChatFooter(opponent);
 
         updateGamePanel(game.currentPlayerId, game.players, game.hasDrawnThisTurn, game.totalRounds);
     }
@@ -205,6 +219,7 @@ window.addEventListener('resize', () => {
     const hands = document.querySelectorAll('.hand');
     hands.forEach(hand => applyOverlap(hand.id));
     helpers.positionActionBar();
+    helpers.positionCardScanner();
 
     const suitMenu = document.querySelector('.suit-menu');
     if (suitMenu && suitMenu.querySelectorAll('.suit').length === 1) {

@@ -12,47 +12,20 @@ body {
   max-width: 500px;
   margin: 0 auto;
   position: relative;
-  overflow-x: hidden;
+  overflow-x: clip;
   scrollbar-color: rgba(0, 0, 0, 0) rgba(0, 0, 0, 0);
-}
-
-.header {
-  height: 40px;
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  padding: var(--space-md);
-}
-
-.logo {
-  font-size: var(--font-xl);
-  letter-spacing: 1px;
-  color: var(--text-muted);
-}
-
-.user-avatar {
-  width: 30px;
-  height: 30px;
-  border-radius: var(--radius-round);
 }
 
 .main {
   padding-bottom: var(--space-xl);
 }
 
-.game-name {
+.quick-play {
   text-align: center;
   margin-top: var(--space-md);
-  font-size: var(--space-xl);
-  letter-spacing: var(--space-xs);
-  color: rgba(245, 245, 245, 0.35);
-}
-
-.game-description {
   color: var(--text-secondary);
-  text-align: center;
-  padding: var(--space-md);
-  display: none;
+  font-size: var(--font-xs);
+  letter-spacing: 1px;
 }
 
 .play-options-wrapper {

@@ -1,0 +1,104 @@
+/* =========================================
+   In-Game Chat Footer (Below Player Hand)
+   ========================================= */
+.chat-footer {
+  position: fixed;
+  bottom: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 100%;
+  max-width: 800px;
+  display: flex;
+  align-items: flex-end;
+  gap: var(--space-sm);
+  padding: 8px 12px;
+  background-color: var(--bg-surface);
+  z-index: 90;
+}
+
+.chat-footer__icon-btn {
+  flex-shrink: 0;
+  width: 34px;
+  height: 34px;
+  padding: 0;
+  background: transparent;
+  border: none;
+  border-radius: var(--radius-round);
+  color: var(--text-secondary);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: color 0.2s ease, background-color 0.2s ease;
+}
+
+.chat-footer__icon-btn:hover {
+  color: var(--text-primary);
+  background-color: var(--bg-surface-elevated);
+}
+
+.chat-footer__icon {
+  display: block;
+  width: 20px;
+  height: 20px;
+}
+
+/* Custom Non-Credential Input Box */
+.chat-footer__input {
+  flex: 1;
+  min-width: 0;
+  min-height: 34px;
+  max-height: 72px;
+  padding: 7px 12px;
+  background-color: var(--bg-surface-elevated);
+  border: none;
+  border-radius: var(--radius-lg);
+  font-size: var(--font-sm);
+  color: var(--text-primary);
+  line-height: 1.35;
+  overflow-y: auto;
+  outline: none;
+  cursor: text;
+  user-select: text;
+  word-break: break-word;
+}
+
+.chat-footer__input:empty::before {
+  content: attr(data-placeholder);
+  color: var(--text-muted);
+  pointer-events: none;
+}
+
+/* Right Controls (Mic + Call OR Send) */
+.chat-footer__controls {
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  gap: 2px;
+}
+
+.chat-footer__controls--hidden {
+  display: none;
+}
+
+.chat-footer__send-btn {
+  flex-shrink: 0;
+  height: 34px;
+  padding: 0 14px;
+  border-radius: var(--radius-lg);
+  background-color: var(--color-brand);
+  color: var(--text-inverse);
+  font-size: var(--font-xs);
+  font-weight: 700;
+  border: none;
+  cursor: pointer;
+  transition: background-color 0.2s ease;
+}
+
+.chat-footer__send-btn:hover {
+  background-color: var(--color-brand-hover);
+}
+
+.chat-footer__send-btn--hidden {
+  display: none;
+}

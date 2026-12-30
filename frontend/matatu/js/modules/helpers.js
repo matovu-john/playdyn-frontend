@@ -2,27 +2,88 @@ import { build } from "./builders/ui/build.js";
 import { guestId } from "../../../shared/guest-manager.js";
 
 export const helpers = {
-   positionActionBar() {
+      positionActionBar(gap = -2) {
       const wrapper = document.querySelector('.app-wrapper');
       const actionBar = document.querySelector('.action-bar');
       const hand = document.querySelector('.human-hand');
-      const pile = document.querySelector('.discard-pile-area');
 
-      if (!wrapper || !actionBar || !hand || !pile) return;
+      if (!wrapper || !actionBar || !hand) return;
 
-      const wrapperRect = wrapper.getBoundingClientRect();
-      const handRect = hand.getBoundingClientRect();
-      const pileRect = pile.getBoundingClientRect();
+      const updatePosition = () => {
+         if (!document.body.contains(actionBar) || !document.body.contains(hand)) return;
 
-      // Horizontal center of .human-hand relative to .app-wrapper
-      const centerX = (handRect.left - wrapperRect.left) + (handRect.width / 2);
+         const wrapperRect = wrapper.getBoundingClientRect();
+         const handRect = hand.getBoundingClientRect();
+         const barHeight = actionBar.offsetHeight;
 
-      // Vertical midpoint between bottom of .discard-pile-area and top of .human-hand
-      const midpointY = ((pileRect.bottom + handRect.top) / 2) - wrapperRect.top;
+         const centerX = (handRect.left - wrapperRect.left) + (handRect.width / 2);
+         const topY = (handRect.top - wrapperRect.top) - barHeight - gap;
 
-      actionBar.style.left = `${centerX}px`;
-      actionBar.style.top = `${midpointY}px`;
+         actionBar.style.left = `${centerX}px`;
+         actionBar.style.top = `${topY}px`;
+      };
+
+      // Run immediately and after layout settles
+      updatePosition();
+      requestAnimationFrame(updatePosition);
+
+      // Automatically re-position whenever the board or mobile keyboard resizes
+      if (!actionBar.dataset.observerBound) {
+         actionBar.dataset.observerBound = 'true';
+
+         const observer = new ResizeObserver(updatePosition);
+         observer.observe(wrapper);
+         observer.observe(hand);
+         observer.observe(actionBar);
+
+         if (window.visualViewport) {
+            window.visualViewport.addEventListener('resize', updatePosition);
+         }
+      }
    },
+
+
+
+
+      positionCardScanner(gap = 12) {
+      const wrapper = document.querySelector('.app-wrapper');
+      const scanner = document.querySelector('.card-scanner');
+      const drawPile = document.querySelector('.draw-pile-section .drawable-card')
+         || document.querySelector('.draw-pile-section');
+
+      if (!wrapper || !scanner || !drawPile) return;
+
+      const updatePosition = () => {
+         if (!document.body.contains(scanner) || !document.body.contains(drawPile)) return;
+
+         const wrapperRect = wrapper.getBoundingClientRect();
+         const drawRect = drawPile.getBoundingClientRect();
+
+         const centerX = (drawRect.left - wrapperRect.left) + (drawRect.width / 2);
+         const topY = (drawRect.bottom - wrapperRect.top) + gap;
+
+         scanner.style.position = 'absolute';
+         scanner.style.left = `${centerX}px`;
+         scanner.style.top = `${topY}px`;
+         scanner.style.transform = 'translateX(-50%)';
+      };
+
+      updatePosition();
+      requestAnimationFrame(updatePosition);
+
+      if (!scanner.dataset.observerBound) {
+         scanner.dataset.observerBound = 'true';
+
+         const observer = new ResizeObserver(updatePosition);
+         observer.observe(wrapper);
+         observer.observe(drawPile);
+
+         if (window.visualViewport) {
+            window.visualViewport.addEventListener('resize', updatePosition);
+         }
+      }
+   },
+
 
    renderSuitMenu(playerId) {
       document.querySelector('.suit-menu')?.remove();
@@ -51,31 +112,30 @@ export const helpers = {
       suitMenu.style.left = `${handRect.left}px`;
    },
 
-renderSelectedSuitBadge(selectedSuit) {
-   document.querySelector('.suit-menu')?.remove();
+   renderSelectedSuitBadge(selectedSuit) {
+      document.querySelector('.suit-menu')?.remove();
 
-   const discardPile = document.querySelector('.discard-pile');
-   const topCard = discardPile?.lastElementChild || discardPile;
-   if (!topCard || !selectedSuit) return;
+      const discardPile = document.querySelector('.discard-pile');
+      const topCard = discardPile?.lastElementChild || discardPile;
+      if (!topCard || !selectedSuit) return;
 
-   const suitMenu = build.suits();
-   suitMenu.classList.add('suit-menu--disabled');
+      const suitMenu = build.suits();
+      suitMenu.classList.add('suit-menu--disabled');
 
-   suitMenu.querySelectorAll('.suit').forEach((suit) => {
-      if (suit.textContent !== selectedSuit) {
-         suit.remove();
-      }
-   });
+      suitMenu.querySelectorAll('.suit').forEach((suit) => {
+         if (suit.textContent !== selectedSuit) {
+            suit.remove();
+         }
+      });
 
-   document.body.appendChild(suitMenu);
+      document.body.appendChild(suitMenu);
 
-   const menuRect = suitMenu.getBoundingClientRect();
-   const cardRect = topCard.getBoundingClientRect();
+      const menuRect = suitMenu.getBoundingClientRect();
+      const cardRect = topCard.getBoundingClientRect();
 
-   suitMenu.style.left = `${cardRect.right - menuRect.width}px`;
-   suitMenu.style.top = `${cardRect.top}px`;
-},
-
+      suitMenu.style.left = `${cardRect.right - menuRect.width}px`;
+      suitMenu.style.top = `${cardRect.top}px`;
+   },
 
    formatWinReason(winReason, winnerName, isUserWinner) {
       const subject = isUserWinner ? 'You' : winnerName;

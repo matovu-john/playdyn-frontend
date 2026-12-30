@@ -3,7 +3,7 @@
   background-color: var(--bg-surface);
   color: var(--text-primary);
   border-radius: var(--radius-lg);
-  padding: var(--space-lg);
+  padding: var(--space-sm);
   margin: var(--space-lg) var(--space-lg) 0 var(--space-lg);
   display: flex;
   flex-direction: column;
@@ -16,8 +16,17 @@
   gap: var(--space-xs);
 }
 
+.invite-box__friends-icon {
+  /* border: 1px solid white; */
+  /* clip-path: inset(20% 0% 20% 0%); */
+  /* background-color: rgba(00,00,1); */
+  width: 100px;
+  height: 100px;
+  margin: -20px auto;
+}
+
 .invite-box__title {
-  margin: 0;
+  margin: auto;
   font-size: var(--font-lg);
   color: var(--text-primary);
 }
@@ -26,7 +35,8 @@
   margin: 0;
   font-size: var(--font-sm);
   color: var(--text-secondary);
-  line-height: 1.4;
+  /* line-height: 1.4; */
+  letter-spacing: 1px;
 }
 
 .invite-box__step {

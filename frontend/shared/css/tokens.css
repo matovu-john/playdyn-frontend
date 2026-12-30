@@ -1,4 +1,13 @@
 :root {
+    /* Brand & Accents */
+  --color-brand: rgb(255, 180, 30);
+  --color-brand-hover: rgb(255, 200, 70);
+  --color-primary: rgb(104, 0, 179);
+  /* ...rest of your existing tokens... */
+
+  /* Font Families */
+  --font-brand: "Trebuchet MS", "Arial Black", Impact, sans-serif;
+
   /* Backgrounds & Surfaces */
   --bg-main: rgb(40, 0, 0);
   --bg-surface: rgb(56, 8, 8);
@@ -8,12 +17,12 @@
 
   /* Text Hierarchy */
   --text-primary: rgb(245, 245, 245);
-  --text-secondary: rgba(245, 245, 245, 0.8);
+  --text-secondary: rgba(200,200,200);
   --text-muted: rgba(245, 245, 245, 0.55);
   --text-inverse: rgb(20, 20, 20);
 
   /* Brand & Accents */
-  --color-primary: rgb(0, 39, 213);
+  --color-primary: rgb(104, 0, 179);
   --color-primary-hover: rgb(0, 52, 245);
   --color-accent-red: rgb(100, 16, 16);
   --color-danger: rgb(248, 113, 113);

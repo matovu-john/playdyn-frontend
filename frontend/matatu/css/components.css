@@ -154,7 +154,10 @@
   height: 100%;
   display: flex;
   align-items: center;
+  transform: translate(12px, -20px);
 }
+
+
 
 .draw-pile-section .cutter {
   transform: rotate(90deg);
@@ -222,6 +225,7 @@
   align-items: center;
   justify-content: center;
   position: relative;
+  transform: translateX(15px);
 }
 
 .discard-pile .card {

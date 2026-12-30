@@ -71,7 +71,7 @@
   -webkit-box-orient: vertical;
   overflow: hidden;
   font-size: var(--font-sm);
-  color: var(--text-muted);
+  color: var(--text-secondary);
 }
 
 .bot-card__btn {

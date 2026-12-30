@@ -1,0 +1,220 @@
+/* =========================================
+   Header Layout & Surface
+   ========================================= */
+.header {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: var(--space-sm);
+  padding: var(--space-sm) var(--space-md);
+  background-color: var(--bg-surface);
+  color: var(--text-primary);
+  /* border-bottom: 1px solid var(--bg-surface-elevated); */
+  position: sticky;
+  top: 0;
+  z-index: 100;
+}
+
+/* =========================================
+   Left Section: Hamburger & Brand
+   ========================================= */
+.header__left {
+  display: flex;
+  align-items: center;
+  gap: var(--space-md);
+  justify-self: start;
+}
+
+.header__menu-btn {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  width: 24px;
+  height: 18px;
+  padding: 0;
+  background: transparent;
+  border: none;
+  color: var(--text-primary);
+  cursor: pointer;
+  transition: color 0.2s ease;
+}
+
+.header__menu-btn:hover {
+  color: var(--text-secondary);
+}
+
+.header__menu-bar {
+  display: block;
+  width: 100%;
+  height: 2.5px;
+  background-color: currentColor;
+  border-radius: var(--radius-sm);
+  transition: transform 0.25s ease, opacity 0.25s ease;
+}
+
+/* Open state for hamburger -> X animation */
+.header__menu-btn--open .header__menu-bar:nth-child(1) {
+  transform: translateY(7.75px) rotate(45deg);
+}
+
+.header__menu-btn--open .header__menu-bar:nth-child(2) {
+  opacity: 0;
+}
+
+.header__menu-btn--open .header__menu-bar:nth-child(3) {
+  transform: translateY(-7.75px) rotate(-45deg);
+}
+
+.header__brand {
+  font-family: var(--font-brand);
+  font-size: var(--font-xl);
+  font-weight: 900;
+  color: var(--color-brand);
+  text-decoration: none;
+  letter-spacing: -0.5px;
+  text-shadow: 0 2px 6px rgba(0, 0, 0, 0.6);
+  transition: color 0.2s ease, transform 0.15s ease;
+}
+
+.header__brand:hover {
+  color: var(--color-brand-hover);
+  transform: scale(1.03);
+}
+
+
+/* =========================================
+   Center Section: Current Page Title
+   ========================================= */
+.header__center {
+  justify-self: center;
+  text-align: center;
+}
+
+.header__page-title {
+  margin: 0;
+  font-size: var(--font-md);
+  font-weight: 600;
+  color: var(--text-secondary);
+  white-space: nowrap;
+}
+
+/* =========================================
+   Right Section: Action Icons & Avatar
+   ========================================= */
+.header__right {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+  justify-self: end;
+}
+
+.header__action-btn {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  background: transparent;
+  border: none;
+  border-radius: var(--radius-round);
+  color: var(--text-primary);
+  cursor: pointer;
+  transition: background-color 0.2s ease;
+}
+
+.header__action-btn:hover {
+  background-color: var(--bg-surface-elevated);
+}
+
+.header__icon {
+  display: block;
+  width: 22px;
+  height: 22px;
+}
+
+/* Unread Counter Badge */
+.header__badge {
+  position: absolute;
+  top: 2px;
+  right: 2px;
+  min-width: 16px;
+  height: 16px;
+  /* padding: 0 var(--space-xs); */
+  /* border: 2px solid var(--color-brand); */
+  border-radius: var(--radius-round);
+  background-color: var(--text-primary);
+  color: var(--text-inverse);
+  font-size: 12px;
+  font-weight: 800;
+  line-height: 16px;
+  text-align: center;
+  box-shadow: 0 0 0 2px var(--bg-surface);
+}
+
+.header__badge--hidden {
+  display: none;
+}
+
+/* Profile & Avatar Button */
+.header__profile-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  padding: 0;
+  margin-left: var(--space-xs);
+  background-color: black;
+  border: none;
+  border-radius: var(--radius-round);
+  color: var(--text-primary);
+  overflow: hidden;
+  cursor: pointer;
+  transition: opacity 0.2s ease;
+}
+
+.header__profile-btn:hover {
+  opacity: 0.85;
+}
+
+.header__avatar-placeholder {
+  width: 20px;
+  height: 20px;
+}
+
+.header__avatar-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.header__avatar-img--hidden {
+  display: none;
+}
+
+/* =========================================
+   Small Screen Adjustments
+   ========================================= */
+@media (max-width: 480px) {
+  .header {
+    padding: var(--space-sm);
+  }
+
+  .header__left {
+    gap: var(--space-sm);
+  }
+
+  .header__brand {
+    font-size: var(--font-md);
+  }
+
+  .header__page-title {
+    font-size: var(--font-sm);
+  }
+
+  .header__right {
+    gap: var(--space-xs);
+  }
+}
